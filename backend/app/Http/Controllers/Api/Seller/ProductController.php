@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Seller;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -53,6 +54,7 @@ class ProductController extends Controller
         $validated['is_approved'] = false; // requires admin review before going live
 
         $product = Product::create($validated);
+        Alerts::admins('product_submitted', [$product->name, $seller->store_name, $product->price . ' MAD'], '/admin/products');
 
         return response()->json($product, 201);
     }
@@ -95,7 +97,12 @@ class ProductController extends Controller
             $validated['is_approved'] = false;
         }
 
+        $sentBackToReview = $product->is_approved && $contentChanged;
         $product->update($validated);
+
+        if ($sentBackToReview) {
+            Alerts::admins('product_submitted', [$product->name, $request->user()->seller?->store_name], '/admin/products');
+        }
 
         return response()->json($product);
     }
@@ -104,6 +111,7 @@ class ProductController extends Controller
     {
         $product = $this->ownedProductOrFail($request, $id);
         $product->delete();
+        Alerts::admins('product_deleted', [$product->name, $request->user()->seller?->store_name], '/admin/products');
 
         return response()->json(['message' => __('Product deleted')]);
     }

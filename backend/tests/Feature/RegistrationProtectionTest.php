@@ -57,14 +57,14 @@ class RegistrationProtectionTest extends TestCase
         $this->assertStringNotContainsStringIgnoringCase('website', $a);
     }
 
-    public function test_one_address_cannot_register_more_than_five_accounts_an_hour(): void
+    public function test_one_address_cannot_register_more_than_forty_accounts_an_hour(): void
     {
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 40; $i++) {
             $this->signup()->assertOk();
         }
 
         $this->signup()->assertStatus(429);
-        $this->assertSame(5, User::count());
+        $this->assertSame(40, User::count());
     }
 
     // ── Cloudflare Turnstile, once the keys are added ────────────────────────

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ImageService;
@@ -64,6 +65,14 @@ class AuthController extends Controller
 
         Mail::to($user->email)->send(new WelcomeEmail($user->name, $role, $locale));
 
+        // Every signup reaches the team. The two cases below that have their own email only add the in-app alert.
+        Alerts::admins(
+            $role === 'seller' ? 'seller_signup' : 'customer_signup',
+            [$user->name, $user->email, $user->phone, $role === 'seller' ? $user->plan : null],
+            '/admin/users/' . $user->id,
+            email: $role === 'seller' && $user->plan === 'starter',
+        );
+
         if ($role === 'customer') {
             Mail::to(AdminNotifier::email())
                 ->send(new NewCustomerRegisteredMail($user->name, $user->email));
@@ -99,6 +108,7 @@ class AuthController extends Controller
 
         $locale = in_array($user->locale, ['en', 'fr', 'ar']) ? $user->locale : 'en';
         Mail::to($user->email)->send(new WelcomeEmail($user->name, 'seller', $locale));
+        Alerts::admins('seller_signup', [$user->name, $user->email, $user->phone, $user->plan], '/admin/users/' . $user->id, email: $user->plan === 'starter');
 
         if (in_array($user->plan, ['managed', 'premium'])) {
             Mail::to(AdminNotifier::email())

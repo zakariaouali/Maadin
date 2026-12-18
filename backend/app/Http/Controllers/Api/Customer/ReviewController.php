@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Mail\NewReviewMail;
 use App\Models\Notification;
@@ -66,6 +67,8 @@ class ReviewController extends Controller
 
         $this->recalculateProductRating($validated['product_id']);
         $this->recalculateSellerRating($order->seller_id);
+
+        Alerts::admins('review_new', [$review->product->name ?? null, $validated['rating'] . '/5', mb_substr($validated['content'], 0, 200), $request->user()->name], '/admin/reviews');
 
         // Notify the seller in their preferred language
         $seller = Seller::with('user')->find($order->seller_id);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Mail\NewSupportTicketMail;
 use App\Models\Notification;
@@ -46,6 +47,8 @@ class SupportTicketController extends Controller
                 '/support'
             );
         }
+
+        Alerts::admins('support_ticket', [$ticket->subject, $user ? $user->name : $validated['guest_name']], '/admin/support', email: false);
 
         Mail::to(AdminNotifier::email())->send(new NewSupportTicketMail(
             $user ? $user->name : $validated['guest_name'],

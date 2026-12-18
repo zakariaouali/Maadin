@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderPlacedMail;
 use App\Mail\OrderReceivedMail;
@@ -161,6 +162,9 @@ class CheckoutController extends Controller
                 // (the store account's inbox may be one nobody reads). It must never break a checkout.
                 if ($store && in_array($store->user?->plan, ['managed', 'premium'], true)) {
                     $this->alertAdmins($order, $store->store_name, $total);
+                } else {
+                    // Orders on self-run stores: the seller handles them, the team is told
+                    Alerts::admins('order_new', [$order->order_number, $store?->store_name, number_format((float) $total, 2) . ' MAD', $request->user()->name, $order->shipping_city], '/admin/orders');
                 }
             }
 

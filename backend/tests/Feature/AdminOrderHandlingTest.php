@@ -222,11 +222,13 @@ class AdminOrderHandlingTest extends TestCase
         $this->assertTrue(Notification::where('user_id', $this->admin->id)->where('type', 'order')->exists());
     }
 
-    public function test_no_admin_alert_for_a_store_that_runs_its_own_orders(): void
+    public function test_a_store_that_runs_its_own_orders_alerts_admins_without_asking_them_to_process_it(): void
     {
         $this->placeOrder('starter');
 
-        $this->assertFalse(Notification::where('user_id', $this->admin->id)->exists());
+        $titles = Notification::where('user_id', $this->admin->id)->pluck('title');
+        $this->assertCount(1, $titles);
+        $this->assertSame('New order', $titles->first()); // not "New order to process"
     }
 
     public function test_the_admin_list_can_show_only_held_orders(): void

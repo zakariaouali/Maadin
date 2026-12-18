@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Seller;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderStatusService;
@@ -55,6 +56,7 @@ class OrderController extends Controller
         ]);
 
         $order = $statuses->change($order, $validated['status'], $validated['tracking_number'] ?? null);
+        Alerts::admins('order_status', [$order->order_number, $seller->store_name, $validated['status']], '/admin/orders');
 
         return response()->json($order->load(['items.product:id,slug', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone']));
     }

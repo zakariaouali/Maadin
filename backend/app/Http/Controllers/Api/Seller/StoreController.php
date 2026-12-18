@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Seller;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Mail\NewSellerRegisteredMail;
 use App\Models\Seller;
@@ -89,6 +90,7 @@ class StoreController extends Controller
 
         Mail::to(AdminNotifier::email())
             ->send(new NewSellerRegisteredMail($seller->store_name, $user->name, $user->email));
+        Alerts::admins('store_created', [$seller->store_name, $user->name, $seller->phone_number], '/admin/sellers', email: false);
 
         return response()->json($seller, 201);
     }
@@ -145,6 +147,12 @@ class StoreController extends Controller
         }
 
         $seller->update($data);
+
+        if ($seller->wasChanged()) {
+            // Field names only: bank numbers must not travel by email
+            $changed = array_values(array_diff(array_keys($seller->getChanges()), ['updated_at', 'store_slug']));
+            Alerts::admins('store_updated', [$seller->store_name, implode(', ', $changed)], '/admin/sellers');
+        }
 
         return response()->json($seller);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\Order;
@@ -59,6 +60,8 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        Alerts::admins('order_cancelled', [$order->order_number, $request->user()->name, $order->total_price . ' MAD'], '/admin/orders');
 
         // Tell the seller, who otherwise only finds out by opening the order
         $store = Seller::with('user')->find($order->seller_id);

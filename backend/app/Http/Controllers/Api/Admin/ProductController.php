@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\Product;
@@ -176,7 +177,11 @@ class ProductController extends Controller
     public function approve(Request $request, string $id)
     {
         $product = Product::findOrFail($id);
+        $wasApproved = $product->is_approved;
         $product->update(['is_approved' => true, 'is_active' => true]);
+        if (!$wasApproved) {
+            $this->tellSeller($product, 'product_approved');
+        }
 
         AdminAuditLog::create([
             'admin_id' => $request->user()->id,
@@ -195,6 +200,7 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $product->update(['is_approved' => false, 'is_active' => false]);
+        $this->tellSeller($product, 'product_rejected');
 
         AdminAuditLog::create([
             'admin_id' => $request->user()->id,
@@ -207,6 +213,15 @@ class ProductController extends Controller
         ]);
 
         return response()->json($product);
+    }
+
+    /** Self-run stores only: managed and premium stores are run by the team itself. */
+    private function tellSeller(Product $product, string $event): void
+    {
+        $owner = $product->seller?->user;
+        if ($owner && !in_array($owner->plan, ['managed', 'premium'], true)) {
+            Alerts::user($owner, $event, [$product->name], '/seller/products');
+        }
     }
 
     public function toggleActive(Request $request, string $id)
