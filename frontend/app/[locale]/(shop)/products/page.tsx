@@ -1,6 +1,6 @@
 import { DEFAULT_OG_IMAGES } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { ProductCard, EmptyState } from "@/components/ui";
 import { ProductFilters } from "@/components/shop/ProductFilters";
@@ -35,7 +35,8 @@ async function fetchProducts(p: {
   search?: string;
   sort?: string;
   locale?: string;
-}): Promise<Product[]> {
+  page?: number;
+}): Promise<{ products: Product[]; lastPage: number }> {
   try {
     const q = new URLSearchParams();
     if (p.category_id) q.set("category_id", p.category_id);
@@ -43,12 +44,13 @@ async function fetchProducts(p: {
     if (p.sort) q.set("sort", p.sort);
     if (p.locale) q.set("locale", p.locale);
     q.set("per_page", "24");
+    if (p.page && p.page > 1) q.set("page", String(p.page));
     const res = await fetch(`${API_URL}/products?${q}`, { next: { revalidate: 30 } });
-    if (!res.ok) return [];
+    if (!res.ok) return { products: [], lastPage: 1 };
     const data = await res.json();
-    return data.data ?? [];
+    return { products: data.data ?? [], lastPage: data.last_page ?? 1 };
   } catch {
-    return [];
+    return { products: [], lastPage: 1 };
   }
 }
 
@@ -103,11 +105,13 @@ export default async function ProductsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category_id?: string; category?: string; search?: string; sort?: string }>;
+  searchParams: Promise<{ category_id?: string; category?: string; search?: string; sort?: string; page?: string }>;
 }) {
   const { locale } = await params;
-  const { category_id, category, search, sort } = await searchParams;
+  const { category_id, category, search, sort, page: pageParam } = await searchParams;
+  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const t = await getTranslations({ locale, namespace: "products" });
+  const tu = await getTranslations({ locale, namespace: "ui" });
 
   // Links like /products?category=pottery (homepage craft buttons) carry a slug.
   // Turn it into the id the filter works with, so the dropdown shows the selection too.
@@ -121,10 +125,22 @@ export default async function ProductsPage({
     });
   }
 
-  const [products, categories] = await Promise.all([
-    fetchProducts({ category_id, search, sort, locale }),
+  const [{ products, lastPage }, categories] = await Promise.all([
+    fetchProducts({ category_id, search, sort, locale, page }),
     fetchCategories(locale),
   ]);
+
+  // Page links keep the current filters
+  const pageHref = (n: number) => ({
+    pathname: "/products",
+    query: {
+      ...(category_id ? { category_id } : {}),
+      ...(search ? { search } : {}),
+      ...(sort ? { sort } : {}),
+      ...(n > 1 ? { page: String(n) } : {}),
+    },
+  });
+  const pageLink = "px-4 py-2 min-h-[44px] flex items-center text-sm border border-stone/20 rounded-lg bg-white hover:bg-sand transition-colors";
 
   return (
     <div className="mx-auto max-w-6xl px-4 md:px-6 py-6 md:py-10">
@@ -166,6 +182,14 @@ export default async function ProductsPage({
             />
           ))}
         </div>
+      )}
+
+      {lastPage > 1 && (
+        <nav aria-label="pagination" className="flex items-center justify-center gap-3 pt-8">
+          {page > 1 && <Link href={pageHref(page - 1)} className={pageLink}>{tu("prev")}</Link>}
+          <span className="text-sm text-stone" dir="ltr">{Math.min(page, lastPage)} / {lastPage}</span>
+          {page < lastPage && <Link href={pageHref(page + 1)} className={pageLink}>{tu("next")}</Link>}
+        </nav>
       )}
     </div>
   );

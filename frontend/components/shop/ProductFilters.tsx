@@ -34,6 +34,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       } else {
         params.delete(key);
       }
+      params.delete("page"); // a new filter starts again at the first page
       router.push(`${pathname}?${params.toString()}`);
     },
     [router, pathname, searchParams]
