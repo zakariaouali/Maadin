@@ -23,7 +23,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   const searchParams = useSearchParams();
 
   const currentCategory = searchParams.get("category_id") ?? "";
-  const currentSort = searchParams.get("sort") ?? "newest";
+  const currentSort = searchParams.get("sort") ?? "popular";
   const currentSearch = searchParams.get("search") ?? "";
 
   const updateParam = useCallback(
@@ -96,11 +96,11 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
         onChange={(e) => updateParam("sort", e.target.value)}
         className="border border-stone/30 rounded-sm px-3 py-2 text-sm outline-none focus:border-gold-deep bg-white min-w-[160px]"
       >
+        <option value="popular">{t("sortPopular")}</option>
         <option value="newest">{t("sortNewest")}</option>
         <option value="price_low">{t("sortPriceLow")}</option>
         <option value="price_high">{t("sortPriceHigh")}</option>
         <option value="rating">{t("sortRating")}</option>
-        <option value="popular">{t("sortPopular")}</option>
       </select>
     </div>
   );

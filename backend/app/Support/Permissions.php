@@ -47,6 +47,7 @@ class Permissions
     /** "METHOD uri-after-api/admin/" => any one of these permissions */
     public const ROUTES = [
         'GET analytics/dashboard' => ['analytics.view'],
+        'GET analytics/period' => ['analytics.view'],
 
         'GET users' => ['users.view'],
         'GET users/{id}' => ['users.view'],

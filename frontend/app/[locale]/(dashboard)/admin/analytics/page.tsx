@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import api from "@/lib/api";
+import { PeriodStats } from "@/components/admin/PeriodStats";
 import { Spinner, OrderStatusBadge } from "@/components/ui";
 import { getImageUrl } from "@/lib/image";
 import Image from "next/image";
@@ -58,7 +59,6 @@ export default function AdminDashboard() {
     purple: { bg: "bg-violet-50", border: "border-violet-200", text: "text-violet-700", num: "text-violet-800", dot: "bg-violet-400" },
   };
 
-  const revenueData = data.revenue_by_month.map(r => ({ month: r.month.slice(5), revenue: parseFloat(r.total) }));
   const pieData = data.orders_by_status.map(o => ({ name: o.status, value: Number(o.count), color: STATUS_COLORS[o.status] ?? "#8b8378" }));
   const totalUrgent = data.pending_sellers + data.pending_products + data.processing_orders + data.unread_messages;
 
@@ -108,7 +108,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: t("totalUsers"),      value: data.total_users,      sub: `${data.total_customers} ${t("customersLower")} · ${data.total_sellers} ${t("sellersLower")}` },
           { label: t("activeProducts"),  value: data.active_products,  sub: `${data.total_products} ${t("kpiProducts").toLowerCase()}` },
@@ -123,30 +123,11 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white border border-stone/10 rounded-xl p-5">
-          <h3 className="font-semibold text-sm text-ink mb-4">{t("revenueChart")}</h3>
-          {revenueData.length === 0
-            ? <p className="text-sm text-stone text-center py-10">{t("noRevenue")}</p>
-            : <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={revenueData}>
-                  <defs>
-                    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#c9a227" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#c9a227" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0ebe0" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#8b8378" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "#8b8378" }} />
-                  <Tooltip formatter={(v) => [formatPrice(Number(v)), t("revenueLabel")]} />
-                  <Area type="monotone" dataKey="revenue" stroke="#c9a227" strokeWidth={2} fill="url(#goldGrad)" />
-                </AreaChart>
-              </ResponsiveContainer>
-          }
-        </div>
+      {/* Sales, signups and best sellers over a chosen period */}
+      <PeriodStats />
 
+      {/* Orders by status */}
+      <div>
         <div className="bg-white border border-stone/10 rounded-xl p-5">
           <h3 className="font-semibold text-sm text-ink mb-4">{t("ordersByStatus")}</h3>
           {pieData.length === 0

@@ -165,6 +165,7 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureAccountIsActive::c
         Route::post('/penalties', [AdminPenaltyController::class, 'store']);
 
         Route::get('/analytics/dashboard', [AdminAnalyticsController::class, 'dashboard']);
+        Route::get('/analytics/period', [AdminAnalyticsController::class, 'period']);
 
         Route::get('/reviews', [AdminReviewController::class, 'index']);
         Route::put('/reviews/{review}/approve', [AdminReviewController::class, 'approve']);

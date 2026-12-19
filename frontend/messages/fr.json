@@ -1,4 +1,27 @@
 {
+  "stats": {
+    "title": "Ventes et croissance",
+    "d7": "7 jours",
+    "d30": "30 jours",
+    "d90": "3 mois",
+    "d365": "1 an",
+    "sales": "Ventes",
+    "collected": "{amount} déjà encaissés",
+    "orders": "Commandes",
+    "average": "Panier moyen {amount}",
+    "signups": "Nouvelles inscriptions",
+    "split": "{customers} clients · {sellers} vendeurs",
+    "vsBefore": "par rapport à la période précédente",
+    "salesChart": "Évolution des ventes",
+    "signupChart": "Évolution des inscriptions",
+    "customers": "Clients",
+    "sellers": "Vendeurs",
+    "best": "Produits les plus vendus",
+    "units": "{count} vendus",
+    "noSales": "Aucune vente sur cette période.",
+    "latest": "Dernières inscriptions",
+    "noSignups": "Aucune inscription sur cette période."
+  },
   "team": {
     "title": "Équipe",
     "description": "Créez des comptes superviseur et choisissez ce que chacun peut voir et faire.",

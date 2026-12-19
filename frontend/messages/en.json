@@ -1,4 +1,27 @@
 {
+  "stats": {
+    "title": "Sales and growth",
+    "d7": "7 days",
+    "d30": "30 days",
+    "d90": "3 months",
+    "d365": "1 year",
+    "sales": "Sales",
+    "collected": "{amount} already collected",
+    "orders": "Orders",
+    "average": "Average {amount}",
+    "signups": "New signups",
+    "split": "{customers} customers · {sellers} sellers",
+    "vsBefore": "vs previous period",
+    "salesChart": "Sales over time",
+    "signupChart": "Signups over time",
+    "customers": "Customers",
+    "sellers": "Sellers",
+    "best": "Best-selling products",
+    "units": "{count} sold",
+    "noSales": "No sales in this period.",
+    "latest": "Latest signups",
+    "noSignups": "No new signups in this period."
+  },
   "team": {
     "title": "Team",
     "description": "Create supervisor accounts and choose what each one can see and do.",

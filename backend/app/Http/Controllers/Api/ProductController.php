@@ -57,14 +57,16 @@ class ProductController extends Controller
             $query->whereFullText(['name', 'description', 'short_description'], $search);
         }
 
-        $sort = is_string($request->query('sort')) ? $request->query('sort') : 'newest';
+        $sort = is_string($request->query('sort')) ? $request->query('sort') : 'popular';
         match ($sort) {
             'price_low' => $query->orderBy('price', 'asc'),
             'price_high' => $query->orderBy('price', 'desc'),
-            'popular' => $query->orderBy('total_sales', 'desc'),
+            'newest' => $query->orderBy('created_at', 'desc'),
             'rating' => $query->orderBy('rating', 'desc'),
-            default => $query->orderBy('created_at', 'desc'),
+            // Most sold first; most products have no sales yet, so newest breaks the tie
+            default => $query->orderBy('total_sales', 'desc')->orderBy('created_at', 'desc'),
         };
+        $query->orderBy('id', 'desc'); // a fixed order, so pages never repeat a product
 
         // 1..48 items per page: an unbounded per_page would let one request pull the whole catalogue
         $perPage = $request->integer('per_page');
