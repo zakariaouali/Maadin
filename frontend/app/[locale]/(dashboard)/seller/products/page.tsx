@@ -10,6 +10,7 @@ import { getImageUrl, normalizeImageFile } from "@/lib/image";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { Alert, Badge, Button, EmptyState, Input, Modal, PageHeader, Spinner } from "@/components/ui";
 import { CategoryOptions } from "@/components/shop/CategoryOptions";
+import { SuccessToast } from "@/components/ui/SuccessToast";
 import { formatPrice, localizedName, resolveLocale } from "@/lib/i18n-helpers";
 
 const MAX_IMAGES = 5;
@@ -140,9 +141,9 @@ export default function SellerProductsPage() {
     try {
       if (editingId) {
         await api.put(`/seller/products/${editingId}`, payload);
+        closeForm();
         setSuccess(t("productUpdated"));
         await load();
-        closeForm();
       } else {
         const { data: newProduct } = await api.post("/seller/products", payload);
         if (formFiles.length > 0) {
@@ -153,9 +154,9 @@ export default function SellerProductsPage() {
             image_urls: uploaded.map((r) => r.secure_url),
           });
         }
+        closeForm();
         setSuccess(t("productCreated"));
         await load();
-        closeForm();
       }
     } catch (err: any) {
       const errs = err.response?.data?.errors;
@@ -273,7 +274,7 @@ export default function SellerProductsPage() {
         </div>
       )}
 
-      {success && <Alert type="success" className="mb-4">{success}</Alert>}
+      <SuccessToast message={success} onClose={() => setSuccess("")} />
       {error && <Alert type="error" className="mb-4">{error}</Alert>}
 
       {products.length === 0 ? (

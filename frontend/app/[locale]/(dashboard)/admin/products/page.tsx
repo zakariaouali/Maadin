@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pager } from "@/components/ui/Pager";
+import { SuccessToast } from "@/components/ui/SuccessToast";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import api, { apiErrorMessage } from "@/lib/api";
@@ -99,7 +100,6 @@ function EditForm({
   const [deleting, setDeleting] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useTranslations("admin");
 
@@ -108,7 +108,6 @@ function EditForm({
   const save = async () => {
     setSaving(true);
     setError("");
-    setSuccess("");
     try {
       const payload = {
         ...form,
@@ -119,7 +118,6 @@ function EditForm({
         short_description: form.short_description || null,
       };
       const { data } = await api.put(`/admin/products/${product.id}`, payload);
-      setSuccess(t("productSaved"));
       onSaved(data);
     } catch (e: any) {
       setError(e.response?.data?.message ?? Object.values(e.response?.data?.errors ?? {}).flat().join(" ") ?? "Failed to save.");
@@ -169,7 +167,6 @@ function EditForm({
   return (
     <div className="p-6 space-y-6">
       {error && <Alert type="error">{error}</Alert>}
-      {success && <Alert type="success">{success}</Alert>}
 
       {/* Basic info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -293,6 +290,7 @@ function ProductModal({
   onApprove,
   onReject,
   onDelete,
+  onSaved,
 }: {
   product: ProductDetail;
   categories: Category[];
@@ -300,6 +298,7 @@ function ProductModal({
   onApprove: (id: number) => void;
   onReject: (id: number) => void;
   onDelete: (id: number) => void;
+  onSaved: () => void;
 }) {
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
@@ -316,6 +315,7 @@ function ProductModal({
     setProduct(prev => ({ ...prev, ...updated, seller: updated.seller ?? prev.seller }));
     setActiveImg(updated.images.find((i) => i.is_primary) ?? updated.images[0] ?? null);
     setMode("view");
+    onSaved();
   };
 
   return (
@@ -573,7 +573,7 @@ export default function AdminProductsPage() {
       <PageHeader title={t("products")} />
 
       {error && <Alert type="error" className="mb-4">{error}</Alert>}
-      {success && <Alert type="success" className="mb-4">{success}</Alert>}
+      <SuccessToast message={success} onClose={() => setSuccess("")} />
 
       <div className="flex gap-1 mb-5 bg-sand rounded-sm p-1 w-fit">
         {tabs.map((t) => (
@@ -660,6 +660,7 @@ export default function AdminProductsPage() {
             onApprove={approve}
             onReject={reject}
             onDelete={remove}
+            onSaved={() => { setReviewing(null); setSuccess(t("productSaved")); load(tab, search, pg.page); }}
           />
         ) : null}
       </Modal>

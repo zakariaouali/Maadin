@@ -12,6 +12,7 @@ import { CategoryOptions } from "@/components/shop/CategoryOptions";
 import { formatDate, formatPrice, timeAgo } from "@/lib/i18n-helpers";
 import { PlanName } from "@/components/ui/RoleName";
 import { OrderPanel } from "@/components/admin/OrderPanel";
+import { SuccessToast } from "@/components/ui/SuccessToast";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface Category { id: number; name: string; }
@@ -80,14 +81,13 @@ function ProductEditModal({
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const t = useTranslations("admin");
 
   const set = (k: string, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
 
   const save = async () => {
-    setSaving(true); setError(""); setSuccess("");
+    setSaving(true); setError("");
     try {
       const { data } = await api.put(`/admin/products/${initial.id}`, {
         ...form,
@@ -97,7 +97,6 @@ function ProductEditModal({
         sku: form.sku || null,
         short_description: form.short_description || null,
       });
-      setSuccess(t("productSaved"));
       onSaved({ ...data, images });
     } catch (e: any) {
       setError(e.response?.data?.message ?? Object.values(e.response?.data?.errors ?? {}).flat().join(" ") ?? "Failed.");
@@ -142,7 +141,6 @@ function ProductEditModal({
   return (
     <div className="p-6 space-y-5 overflow-y-auto max-h-[80vh]">
       {error && <Alert type="error">{error}</Alert>}
-      {success && <Alert type="success">{success}</Alert>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
@@ -581,6 +579,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
   const [editingProduct, setEditingProduct] = useState<ProductDetail | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     api.get(`/admin/managed-sellers/${userId}`)
@@ -612,7 +611,8 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
         is_approved: updated.is_approved,
       } : p),
     } : d);
-    setEditingProduct(updated);
+    setEditingProduct(null);
+    setToast(t("productSaved"));
   };
 
   if (loading) return <div className="flex justify-center py-20"><Spinner size="lg" /></div>;
@@ -889,12 +889,15 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
           onClose={() => setShowAdd(false)}
           onCreated={async (productId) => {
             setShowAdd(false);
+            setToast(t("productCreatedAddPhotos"));
             // Refresh the list, then open the new product so photos can be added
             api.get(`/admin/managed-sellers/${userId}`).then(r => setData(r.data)).catch(() => {});
             await openProductEdit(productId);
           }}
         />
       </Modal>
+
+      <SuccessToast message={toast} onClose={() => setToast("")} />
 
       {/* Product edit modal */}
       <Modal
