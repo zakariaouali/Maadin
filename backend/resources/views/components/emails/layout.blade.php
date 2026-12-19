@@ -35,7 +35,7 @@
         <tr>
           <td align="center" style="padding-bottom:48px;">
             {{-- The approved lockup already carries the name (Latin + Arabic), so no text under it --}}
-            <img src="https://res.cloudinary.com/dsoukycbj/image/upload/v1792780891/maadin/brand/martisana-lockup-ink.png" alt="Martisana" width="240" style="display:block;margin:0 auto;border:0;height:auto;" />
+            <img src="https://martisana.com/logo-lockup-gold-deep.png" alt="Martisana" width="240" style="display:block;margin:0 auto;border:0;height:auto;" />
           </td>
         </tr>
 

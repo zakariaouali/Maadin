@@ -1,15 +1,24 @@
-<!DOCTYPE html>
-<html lang="{{ $lang }}" dir="{{ $lang === 'ar' ? 'rtl' : 'ltr' }}">
-<body style="margin:0;padding:24px;background:#f5efe6;font-family:Arial,sans-serif;color:#1c1a17;">
-    <div style="max-width:520px;margin:0 auto;background:#ffffff;padding:24px;border-radius:6px;">
-        <p style="margin:0 0 4px;font-size:13px;color:#8a7a5c;">Martisana</p>
-        <h1 style="margin:0 0 16px;font-size:20px;">{{ $title }}</h1>
-        @foreach ($details as $detail)
-            <p style="margin:0 0 8px;font-size:15px;">{{ $detail }}</p>
-        @endforeach
-        <p style="margin:24px 0 0;">
-            <a href="{{ $url }}" style="display:inline-block;padding:10px 20px;background:#1c1a17;color:#ffffff;text-decoration:none;border-radius:4px;">{{ $button }}</a>
-        </p>
-    </div>
-</body>
-</html>
+<x-emails.layout :locale="$lang" :title="$title">
+
+  <h1 style="margin:0 0 18px;font-size:22px;font-weight:700;color:#1f1b16;line-height:1.35;text-align:{{ $lang === 'ar' ? 'right' : 'left' }};">
+    {{ $title }}
+  </h1>
+
+  @foreach ($details as $detail)
+    <p style="margin:0 0 8px;font-size:15px;color:#5c4f3a;line-height:1.65;text-align:{{ $lang === 'ar' ? 'right' : 'left' }};">
+      <bdi>{{ $detail }}</bdi>
+    </p>
+  @endforeach
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">
+    <tr>
+      <td align="{{ $lang === 'ar' ? 'right' : 'left' }}">
+        <a href="{{ $url }}"
+           style="display:inline-block;background:#c9a227;color:#1f1b16;text-decoration:none;font-size:14px;font-weight:700;padding:13px 28px;border-radius:8px;">
+          {{ $button }}
+        </a>
+      </td>
+    </tr>
+  </table>
+
+</x-emails.layout>
