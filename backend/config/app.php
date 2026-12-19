@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // The website address used for links in emails. FRONTEND_URL may list several addresses
+    // (config/cors.php allows them all), so links take the first one only.
+    'frontend_url' => rtrim(trim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:3000'))[0]), '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

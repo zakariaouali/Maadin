@@ -245,6 +245,7 @@ class AuthController extends Controller
         );
 
         $resetUrl = config('app.frontend_url', env('FRONTEND_URL', 'http://localhost:3000'))
+            . '/' . (in_array($user->locale, ['en', 'fr', 'ar'], true) ? $user->locale : 'en')
             . '/reset-password?token=' . $token . '&email=' . urlencode($user->email);
 
         Mail::to($user->email)->send(new PasswordResetMail($user->name, $resetUrl, $user->locale ?? 'en'));
