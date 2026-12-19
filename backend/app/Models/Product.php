@@ -60,6 +60,18 @@ class Product extends Model
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
     }
 
+    /** "Most popular": our own stores first, then the most sold, then the newest. */
+    public function scopePopular($query)
+    {
+        $featured = Seller::whereIn('store_slug', config('shop.featured_stores'))->pluck('id')->all();
+        if ($featured) {
+            $marks = implode(',', array_fill(0, count($featured), '?'));
+            $query->orderByRaw("CASE WHEN seller_id IN ({$marks}) THEN 0 ELSE 1 END", $featured);
+        }
+
+        return $query->orderBy('total_sales', 'desc')->orderBy('created_at', 'desc');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true)->where('is_approved', true);

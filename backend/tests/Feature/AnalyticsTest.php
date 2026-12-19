@@ -61,6 +61,18 @@ class AnalyticsTest extends TestCase
             ->assertJsonPath('recent_orders', [])->assertJsonPath('recent_conversations', []);
     }
 
+    public function test_our_own_store_comes_first_under_most_popular(): void
+    {
+        $other = $this->makeSeller();
+        $ours = $this->makeSeller('ours@example.test', 'Our Store');
+        config(['shop.featured_stores' => [$ours->store_slug]]);
+        $this->makeProduct($other, ['name' => 'Theirs'])->forceFill(['total_sales' => 99])->save();
+        $this->makeProduct($ours, ['name' => 'Ours']);
+
+        $this->getJson('/api/products')->assertOk()->assertJsonPath('data.0.name', 'Ours');
+        $this->getJson('/api/products?sort=popular')->assertOk()->assertJsonPath('data.0.name', 'Ours');
+    }
+
     public function test_products_show_the_most_sold_first_by_default(): void
     {
         $store = $this->makeSeller();

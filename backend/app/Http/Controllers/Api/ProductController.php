@@ -63,8 +63,7 @@ class ProductController extends Controller
             'price_high' => $query->orderBy('price', 'desc'),
             'newest' => $query->orderBy('created_at', 'desc'),
             'rating' => $query->orderBy('rating', 'desc'),
-            // Most sold first; most products have no sales yet, so newest breaks the tie
-            default => $query->orderBy('total_sales', 'desc')->orderBy('created_at', 'desc'),
+            default => $query->popular(),
         };
         $query->orderBy('id', 'desc'); // a fixed order, so pages never repeat a product
 

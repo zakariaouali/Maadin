@@ -85,7 +85,7 @@ class SearchController extends Controller
             match ($sort) {
                 'price_low'  => $pq->orderBy('price', 'asc'),
                 'price_high' => $pq->orderBy('price', 'desc'),
-                'popular'    => $pq->orderBy('total_sales', 'desc'),
+                'popular'    => $pq->popular(),
                 'rating'     => $pq->orderBy('rating', 'desc'),
                 // relevance: exact name match first, then by sales
                 default      => $pq->orderByRaw("CASE WHEN name LIKE ? THEN 0 ELSE 1 END, total_sales DESC", [$like]),
