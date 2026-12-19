@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\SearchController;
@@ -81,11 +82,12 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureAccountIsActive::c
 
         $data = ['unread_messages' => $unreadMessages];
 
-        if ($user->role === 'admin') {
-            $data['pending_sellers']  = \App\Models\Seller::where('status', 'pending')->count();
-            $data['pending_products'] = \App\Models\Product::where('is_approved', false)->count();
-            $data['support_tickets']  = \App\Models\SupportTicket::where('status', 'open')
-                ->whereNull('admin_reply')->count();
+        if (in_array($user->role, ['admin', 'supervisor'], true)) {
+            $can = fn (string $p) => \App\Support\Permissions::has($user, $p);
+            $data['pending_sellers']  = $can('sellers.view') ? \App\Models\Seller::where('status', 'pending')->count() : 0;
+            $data['pending_products'] = $can('products.view') ? \App\Models\Product::where('is_approved', false)->count() : 0;
+            $data['support_tickets']  = $can('support.view') ? \App\Models\SupportTicket::where('status', 'open')
+                ->whereNull('admin_reply')->count() : 0;
         } else {
             $data['unread_support'] = \App\Models\SupportTicket::where('user_id', $user->id)
                 ->whereNotNull('admin_reply')
@@ -119,6 +121,12 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureAccountIsActive::c
     // --- Admin ---
     Route::middleware('admin')->prefix('admin')->group(function () {
         Route::apiResource('categories', AdminCategoryController::class);
+
+        // Supervisor accounts (owner only)
+        Route::get('/team', [AdminTeamController::class, 'index']);
+        Route::post('/team', [AdminTeamController::class, 'store']);
+        Route::put('/team/{id}', [AdminTeamController::class, 'update']);
+        Route::delete('/team/{id}', [AdminTeamController::class, 'destroy']);
 
         Route::get('/users', [AdminUserController::class, 'index']);
         Route::get('/users/{id}', [AdminUserController::class, 'show']);

@@ -25,6 +25,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'permissions' => 'array',
             'last_login_at' => 'datetime',
             'subscription_expires_at' => 'date',
             'monthly_fee' => 'decimal:2',

@@ -9,6 +9,7 @@ import Navbar from "@/components/layout/Navbar";
 import SupportFab from "@/components/support/SupportFab";
 import api from "@/lib/api";
 import { RoleName } from "@/components/ui/RoleName";
+import { can, canOpen, firstAdminPage, isStaff } from "@/lib/permissions";
 
 const PLAN_COLORS: Record<string, string> = {
   starter: "bg-stone/10 text-stone",
@@ -53,7 +54,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         const prev = prevBadges.current;
 
         // Toast when admin gets new support ticket
-        if (user.role === "admin") {
+        if (isStaff(user)) {
           const newTickets = (next.support_tickets ?? 0) - (prev.support_tickets ?? 0);
           if (newTickets > 0 && Object.keys(prev).length > 0) {
             showToast(newTickets === 1 ? "New support ticket received" : `${newTickets} new support tickets`);
@@ -61,7 +62,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         }
 
         // Toast when user gets a reply
-        if (user.role !== "admin") {
+        if (!isStaff(user)) {
           const newReplies = (next.unread_support ?? 0) - (prev.unread_support ?? 0);
           if (newReplies > 0 && Object.keys(prev).length > 0) {
             showToast(tu("supportReplyToast"));
@@ -74,7 +75,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     fetchBadges();
 
-    if (user.role === "admin") {
+    if (can(user, "managed.view")) {
       api.get("/admin/managed-sellers").then(r => setManagedAccounts(r.data)).catch(() => {});
     }
 
@@ -110,6 +111,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [isLoading, isAuthenticated, router]);
 
+  // Keep people on the screens their account may open (the server refuses the data anyway)
+  const blocked = !!user && pathname.startsWith("/admin") && !canOpen(user, pathname);
+  useEffect(() => {
+    if (blocked) router.replace(isStaff(user) ? firstAdminPage(user) : "/");
+  }, [blocked, user, router]);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -118,7 +125,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  if (!isAuthenticated) return null;
+  if (!isAuthenticated || blocked) return null;
 
   const handleLogout = async () => {
     await logout();
@@ -126,6 +133,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   const navLink = (href: string, label: string, badge?: number) => {
+    if (href.startsWith("/admin") && !canOpen(user, href)) return null;
     const active = pathname === href || pathname.startsWith(href + "/");
     return (
       <Link
@@ -186,7 +194,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Nav links */}
         <nav className="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
-          {user?.role === "admin" && (
+          {isStaff(user) && (
             <>
               <p className="text-[10px] uppercase tracking-widest text-stone px-3 mb-1">{tAdmin("analytics")}</p>
               {navLink("/admin/analytics", tAdmin("analytics"))}
@@ -194,7 +202,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {navLink("/admin/users", tAdmin("users"))}
               {navLink("/admin/sellers", tAdmin("sellers"), badges.pending_sellers)}
               {/* Managed & Premium expandable tree */}
-              {(() => {
+              {canOpen(user, "/admin/managed-sellers") && (() => {
                 const premiumAccounts = managedAccounts.filter(a => a.plan === "premium");
                 const managedOnlyAccounts = managedAccounts.filter(a => a.plan === "managed");
                 const isOnManagedPage = pathname.startsWith("/admin/managed-sellers");
@@ -289,6 +297,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {navLink("/admin/penalties", tAdmin("penalties"))}
               {navLink("/admin/support", tAdmin("support"), badges.support_tickets)}
               {navLink("/admin/audit", tAdmin("auditLog"))}
+              {navLink("/admin/team", tu("team"))}
             </>
           )}
 
@@ -360,7 +369,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {navLink("/seller/subscription", tu("subscription"))}
             </>
           )}
-          {user?.role === "admin" && (
+          {isStaff(user) && (
             <>
               {navLink("/admin/analytics", tAdmin("analytics"))}
               {navLink("/admin/users", tAdmin("users"))}
@@ -371,6 +380,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {navLink("/admin/reviews", tu("reviews"))}
               {navLink("/admin/subscriptions", tu("subscriptions"))}
               {navLink("/admin/support", tAdmin("support"), badges.support_tickets)}
+              {navLink("/admin/managed-sellers", tu("managedPremium"))}
+              {navLink("/admin/conversations", tAdmin("conversations"), badges.unread_messages)}
+              {navLink("/admin/penalties", tAdmin("penalties"))}
+              {navLink("/admin/audit", tAdmin("auditLog"))}
+              {navLink("/admin/team", tu("team"))}
             </>
           )}
           <p className="text-[10px] uppercase tracking-widest text-stone px-3 mt-3 mb-1">{tu("account")}</p>

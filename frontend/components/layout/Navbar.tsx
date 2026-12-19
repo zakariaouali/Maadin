@@ -1,5 +1,6 @@
 "use client";
 
+import { firstAdminPage, isStaff } from "@/lib/permissions";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale } from "next-intl";
@@ -130,14 +131,14 @@ export default function Navbar() {
   };
 
   const adminItem: MenuItem = {
-    href: "/admin/analytics",
+    href: firstAdminPage(user),
     label: tr("لوحة الإدارة", "Administration", "Admin Dashboard"),
     icon: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></>,
     badge: urgentAdmin,
   };
 
   const menuItems: MenuItem[] =
-    user?.role === "admin"
+    isStaff(user)
       ? [adminItem, messagesItem, profileItem]
       : user?.role === "seller"
         ? [

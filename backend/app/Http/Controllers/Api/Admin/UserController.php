@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Models\SupportTicket;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\Order;
@@ -14,6 +15,11 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $query = User::query();
+
+        // Team accounts are the owner's business
+        if ($request->user()->role !== 'admin') {
+            $query->whereIn('role', ['customer', 'seller']);
+        }
 
         if ($request->filled('role')) {
             $query->where('role', $request->role);
@@ -33,10 +39,16 @@ class UserController extends Controller
         return response()->json($users);
     }
 
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $user = User::with('seller:id,user_id,store_name,store_slug,status,rating,total_orders')->findOrFail($id);
+        $isOwner = $request->user()->role === 'admin';
+        $user = User::with('seller')->findOrFail($id);
+        abort_if(!$isOwner && !in_array($user->role, ['customer', 'seller'], true), 403);
         $seller = $user->seller;
+        // Bank details are for the owner, who pays the sellers
+        if (!$isOwner) {
+            $seller?->makeHidden(['bank_account_number', 'bank_name']);
+        }
 
         $data = $user->toArray();
         $data['stats'] = [
@@ -47,8 +59,14 @@ class UserController extends Controller
             'products_count' => $seller ? Product::where('seller_id', $seller->id)->count() : 0,
             'store_orders_count' => $seller ? Order::where('seller_id', $seller->id)->count() : 0,
         ];
-        $data['recent_orders'] = $user->orders()->latest('id')->limit(10)
-            ->get(['id', 'order_number', 'status', 'on_hold', 'total_price', 'created_at']);
+        $data['stats']['wishlist_count'] = $user->wishlists()->count();
+        $data['recent_orders'] = $user->orders()->latest('id')->limit(50)
+            ->get(['id', 'order_number', 'status', 'on_hold', 'total_price', 'shipping_city', 'created_at']);
+        $data['addresses'] = $user->addresses()->orderByDesc('id')->get();
+        $data['reviews'] = $user->reviews()->with('product:id,name,slug')->latest('id')->limit(20)
+            ->get(['id', 'product_id', 'rating', 'content', 'created_at']);
+        $data['tickets'] = SupportTicket::where('user_id', $user->id)->latest('id')->limit(20)
+            ->get(['id', 'subject', 'status', 'created_at']);
         // What the team did to this account (suspensions, plan changes...)
         $data['history'] = AdminAuditLog::with('admin:id,name')
             ->where('subject_type', 'user')->where('subject_id', $user->id)
@@ -69,7 +87,7 @@ class UserController extends Controller
             'status' => 'required|in:active,suspended,banned',
         ]);
 
-        if ($user->role === 'admin') {
+        if (in_array($user->role, ['admin', 'supervisor'], true)) {
             return response()->json(['message' => __('Cannot change status of another admin.')], 403);
         }
 

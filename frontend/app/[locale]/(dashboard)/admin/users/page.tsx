@@ -8,6 +8,8 @@ import api, { apiErrorMessage } from "@/lib/api";
 import { Alert, Badge, Button, PageHeader, Spinner } from "@/components/ui";
 import { formatDate } from "@/lib/i18n-helpers";
 import { RoleName } from "@/components/ui/RoleName";
+import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/permissions";
 
 interface User {
   id: number; name: string; email: string; phone?: string;
@@ -20,6 +22,8 @@ const SV: Record<string, "success"|"warning"|"danger"|"default"> = { active:"suc
 export default function AdminUsersPage() {
   const tu = useTranslations("ui");
   const t = useTranslations("admin");
+  const { user: me } = useAuth();
+  const mayChange = can(me, "users.manage");
   const [users, setUsers] = useState<User[]>([]);
   const [pg, setPg] = useState({ page: 1, last: 1, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -93,11 +97,13 @@ export default function AdminUsersPage() {
                   {u.last_login_at && <p className="text-xs text-stone/60 mt-0.5">{t("lastLogin")}: {formatDate(u.last_login_at)}</p>}
                 </div>
               </div>
+              {mayChange && u.role !== "admin" && u.role !== "supervisor" && (
               <div className="flex flex-wrap gap-1.5 mt-2 ms-12">
                 {u.status!=="active" && <Button size="sm" variant="primary" loading={acting===u.id} onClick={() => updateStatus(u.id,"active")}>{t("activate")}</Button>}
                 {u.status==="active" && <Button size="sm" variant="secondary" loading={acting===u.id} onClick={() => updateStatus(u.id,"suspended")}>{t("suspend")}</Button>}
                 {u.status!=="banned" && <Button size="sm" variant="danger" loading={acting===u.id} onClick={() => { if(window.confirm(t("banConfirm"))) updateStatus(u.id,"banned"); }}>{t("ban")}</Button>}
               </div>
+              )}
             </div>
           ))}
         </div>

@@ -34,6 +34,15 @@ class Alerts
         'product_rejected'  => ['product', ['Your product was not accepted', 'Votre produit n\'a pas été accepté', 'لم يتم قبول منتجك']],
     ];
 
+    /** Which permission makes a supervisor hear about an event */
+    private const AUDIENCE = [
+        'seller_signup' => 'users.view', 'customer_signup' => 'users.view',
+        'store_created' => 'sellers.view', 'store_updated' => 'sellers.view',
+        'product_submitted' => 'products.view', 'product_deleted' => 'products.view',
+        'order_new' => 'orders.view', 'order_status' => 'orders.view', 'order_cancelled' => 'orders.view',
+        'review_new' => 'reviews.manage', 'support_ticket' => 'support.view',
+    ];
+
     public static function title(string $event, ?string $locale): string
     {
         [$en, $fr, $ar] = self::TITLES[$event][1];
@@ -54,9 +63,9 @@ class Alerts
         $details = array_values(array_filter($details, fn ($d) => $d !== null && $d !== ''));
 
         try {
-            $admins = User::where('role', 'admin')->where('status', 'active')->get(['id', 'locale']);
+            $team = Permissions::team(self::AUDIENCE[$event]);
 
-            foreach ($admins as $admin) {
+            foreach ($team as $admin) {
                 Notification::send(
                     $admin->id,
                     self::TITLES[$event][0],
@@ -67,7 +76,7 @@ class Alerts
             }
 
             if ($email) {
-                $locale = $admins->first()->locale ?? 'ar';
+                $locale = $team->firstWhere('role', 'admin')->locale ?? 'ar';
                 Mail::to(AdminNotifier::email())->send(new AlertMail(self::title($event, $locale), $details, $link, $locale));
             }
         } catch (\Throwable $e) {

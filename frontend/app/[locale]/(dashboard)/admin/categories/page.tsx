@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/permissions";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -44,6 +46,9 @@ const EMPTY_FORM: FormState = {
 export default function AdminCategoriesPage() {
   const tu = useTranslations("ui");
   const t = useTranslations("admin");
+  const { user: me } = useAuth();
+  const mayEdit = can(me, "categories.manage");
+  const mayDelete = can(me, "categories.delete");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -176,7 +181,7 @@ export default function AdminCategoriesPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("categories")}
-        action={<Button variant="primary" onClick={() => openModal()}>{t("newCategory")}</Button>}
+        action={mayEdit ? <Button variant="primary" onClick={() => openModal()}>{t("newCategory")}</Button> : undefined}
       />
 
       {error && <Alert type="error">{error}</Alert>}
@@ -225,15 +230,21 @@ export default function AdminCategoriesPage() {
                   </div>
                   {/* Actions */}
                   <div className="flex flex-wrap gap-2 mt-2 ms-[52px]">
+                    {mayEdit && (
                     <Button variant="ghost" size="sm" onClick={() => handleToggleActive(cat)}>
                       {cat.is_active ? t("deactivate") : t("activate")}
                     </Button>
+                    )}
+                    {mayEdit && (
                     <Button variant="secondary" size="sm" onClick={() => openModal(cat)}>
                       {t("edit")}
                     </Button>
+                    )}
+                    {mayDelete && (
                     <Button variant="danger" size="sm" onClick={() => { setDeleteId(cat.id); setDeleteError(null); }}>
                       {t("delete")}
                     </Button>
+                    )}
                   </div>
                 </div>
               );

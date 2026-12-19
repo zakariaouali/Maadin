@@ -9,15 +9,24 @@ import { Alert, Badge, Button, OrderStatusBadge, PageHeader, Spinner } from "@/c
 import { PlanName, RoleName } from "@/components/ui/RoleName";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/i18n-helpers";
 import { useAuditLabels } from "@/components/admin/auditLabels";
+import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/permissions";
 
 interface UserDetail {
   id: number; name: string; email: string; phone: string | null;
   role: string; plan: string; status: string; locale?: string;
   created_at: string; last_login_at: string | null;
-  seller: { id: number; store_name: string; store_slug: string; status: string } | null;
+  subscription_expires_at?: string | null; monthly_fee?: string | null;
+  seller: {
+    id: number; store_name: string; store_slug: string; status: string; phone_number?: string | null;
+    store_description?: string | null; bank_name?: string | null; bank_account_number?: string | null;
+  } | null;
+  addresses: { id: number; [k: string]: unknown }[];
+  reviews: { id: number; rating: number; content: string; created_at: string; product: { name: string } | null }[];
+  tickets: { id: number; subject: string; status: string; created_at: string }[];
   stats: {
     orders_count: number; delivered_total: number; reviews_count: number; addresses_count: number;
-    products_count: number; store_orders_count: number;
+    products_count: number; store_orders_count: number; wishlist_count: number;
   };
   recent_orders: { id: number; order_number: string; status: string; on_hold: boolean; total_price: string; created_at: string }[];
   history: { id: number; action: string; admin: string | null; changes: Record<string, unknown> | null; at: string | null }[];
@@ -29,6 +38,8 @@ export default function AdminUserDetailPage() {
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
   const label = useAuditLabels();
+  const tt = useTranslations("team");
+  const { user: me } = useAuth();
   const { id } = useParams<{ id: string }>();
 
   const [user, setUser] = useState<UserDetail | null>(null);
@@ -64,13 +75,15 @@ export default function AdminUserDetailPage() {
   if (loading) return <div className="flex justify-center py-24"><Spinner size="lg" /></div>;
   if (!user) return <Alert type="error">{error || tu("failedLoad")}</Alert>;
 
-  const isAdmin = user.role === "admin";
+  // No buttons on team accounts, or for people who may only look
+  const isAdmin = user.role === "admin" || user.role === "supervisor" || !can(me, "users.manage");
   const card = "bg-white border border-stone/20 rounded-sm";
   const stats = [
     { v: user.stats.orders_count, l: tu("statOrders") },
     { v: formatPrice(user.stats.delivered_total), l: t("deliveredTotal") },
     { v: user.stats.reviews_count, l: t("statReviews") },
     { v: user.stats.addresses_count, l: t("statAddresses") },
+    { v: user.stats.wishlist_count, l: tt("statWishlist") },
     ...(user.seller ? [{ v: user.stats.products_count, l: t("statProducts") }, { v: user.stats.store_orders_count, l: t("statStoreOrders") }] : []),
   ];
 
@@ -145,6 +158,37 @@ export default function AdminUserDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Store and billing details */}
+      {user.seller && (
+        <div className={`${card} p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm`}>
+          <p><span className="text-stone">{tt("storePhone")}: </span><span className="text-ink" dir="ltr">{user.seller.phone_number ?? "—"}</span></p>
+          {user.subscription_expires_at && <p><span className="text-stone">{tt("subscriptionUntil")}: </span><span className="text-ink">{formatDate(user.subscription_expires_at)}</span></p>}
+          {user.seller.bank_account_number && (
+            <p className="sm:col-span-2"><span className="text-stone">{tt("bank")}: </span><span className="text-ink" dir="ltr">{[user.seller.bank_name, user.seller.bank_account_number].filter(Boolean).join(" · ")}</span></p>
+          )}
+          {user.seller.store_description && <p className="sm:col-span-2 text-stone whitespace-pre-line" dir="auto">{user.seller.store_description}</p>}
+        </div>
+      )}
+
+      {/* Saved addresses, reviews, support requests */}
+      {[
+        { title: tt("addresses"), rows: user.addresses.map((a) => ({ id: a.id, main: [a.full_name, a.address, a.city, a.postal_code].filter(Boolean).join(", "), side: String(a.phone ?? "") })) },
+        { title: tt("reviewsWritten"), rows: user.reviews.map((r) => ({ id: r.id, main: `${r.rating}/5 · ${r.product?.name ?? ""} — ${r.content}`, side: formatDate(r.created_at) })) },
+        { title: tt("supportRequests"), rows: user.tickets.map((s) => ({ id: s.id, main: s.subject, side: formatDate(s.created_at) })) },
+      ].filter((s) => s.rows.length > 0).map((s) => (
+        <div key={s.title} className={card}>
+          <div className="px-5 py-3 border-b border-stone/10"><h2 className="text-sm font-semibold text-ink">{s.title}</h2></div>
+          <ul className="divide-y divide-stone/10">
+            {s.rows.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-start justify-between gap-2 px-5 py-3 text-sm">
+                <span className="text-ink min-w-0 flex-1" dir="auto">{row.main}</span>
+                <span className="text-xs text-stone" dir="ltr">{row.side}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
 
       {/* Orders */}
       <div className={card}>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Permissions;
 use App\Http\Controllers\Controller;
 use App\Mail\NewMessageMail;
 use App\Models\Conversation;
@@ -146,7 +147,7 @@ class MessageController extends Controller
         }
 
         // Nobody logs into a managed store's account, so the team gets the alert instead
-        if ($receiver && StoreMessenger::isManaged($receiver) && $sender->role !== 'admin') {
+        if ($receiver && StoreMessenger::isManaged($receiver) && !in_array($sender->role, ['admin', 'supervisor'], true)) {
             $this->alertAdmins($conversation, $sender, $receiver, $preview);
         }
 
@@ -164,7 +165,7 @@ class MessageController extends Controller
     {
         try {
             $storeName = $storeUser->seller?->store_name ?? $storeUser->name;
-            foreach (User::where('role', 'admin')->where('status', 'active')->get(['id', 'locale']) as $admin) {
+            foreach (Permissions::team('conversations.view') as $admin) {
                 [$title, $body] = NotificationMessages::get('message.managed_received', $admin->locale ?? 'ar', [
                     'sender' => $customer->name,
                     'store' => $storeName,

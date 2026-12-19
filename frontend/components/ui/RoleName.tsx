@@ -7,6 +7,7 @@ export function RoleName({ role }: { role?: string | null }) {
   if (role === "customer") return <>{tAuth("roleCustomer")}</>;
   if (role === "seller") return <>{tAuth("roleSeller")}</>;
   if (role === "admin") return <>{tu("roleAdmin")}</>;
+  if (role === "supervisor") return <>{tu("roleSupervisor")}</>;
   if (role === "guest") return <>{tu("roleGuest")}</>;
   return <>{role ?? ""}</>;
 }

@@ -31,7 +31,7 @@ class SupportTicketController extends Controller
             'user_id'     => $user?->id,
             'guest_name'  => $user ? null : $validated['guest_name'],
             'guest_email' => $user ? null : $validated['guest_email'],
-            'role'        => $user ? $user->role : 'guest',
+            'role'        => $user ? ($user->role === 'supervisor' ? 'admin' : $user->role) : 'guest',
             'category'    => $validated['category'],
             'subject'     => $validated['subject'],
             'message'     => $validated['message'],

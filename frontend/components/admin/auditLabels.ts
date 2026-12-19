@@ -12,6 +12,7 @@ export const AUDIT_ACTIONS = [
   "create_managed_store", "update_managed_store", "create_managed_product",
   "order_status_changed", "order_put_on_hold", "order_hold_released", "order_message_sent",
   "conversation_reply_sent", "remove_conversation",
+  "create_supervisor", "update_supervisor", "delete_supervisor",
 ] as const;
 
 export const AUDIT_SUBJECTS = ["user", "seller", "product", "review", "category", "order", "conversation", "support_ticket"] as const;

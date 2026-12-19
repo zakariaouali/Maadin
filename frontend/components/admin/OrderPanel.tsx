@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/permissions";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import api, { apiErrorMessage } from "@/lib/api";
@@ -29,6 +31,7 @@ interface OrderDetail {
 export function OrderPanel({ orderId, onChanged }: { orderId: number; onChanged?: () => void }) {
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
+  const { user: me } = useAuth();
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -88,7 +91,8 @@ export function OrderPanel({ orderId, onChanged }: { orderId: number; onChanged?
   if (loading) return <div className="flex justify-center py-10"><Spinner /></div>;
   if (!order) return error ? <Alert type="error">{error}</Alert> : null;
 
-  const canAct = order.is_managed;
+  const mayHandle = can(me, "orders.manage");
+  const canAct = order.is_managed && mayHandle;
   const open = order.status !== "delivered" && order.status !== "cancelled";
   const phone = order.shipping_phone || order.customer?.phone || "";
   const wa = phone ? whatsappUrl(phone) : null;
@@ -126,7 +130,7 @@ export function OrderPanel({ orderId, onChanged }: { orderId: number; onChanged?
         </div>
       )}
 
-      {!canAct && <Alert type="info">{t("ordNotManaged")}</Alert>}
+      {!order.is_managed && <Alert type="info">{t("ordNotManaged")}</Alert>}
 
       {/* Customer and delivery */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

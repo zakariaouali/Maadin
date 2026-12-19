@@ -1,5 +1,7 @@
 "use client";
 
+import { useAuth } from "@/lib/auth-context";
+import { can } from "@/lib/permissions";
 import { useEffect, useState, useCallback } from "react";
 import { Pager } from "@/components/ui/Pager";
 import { useTranslations } from "next-intl";
@@ -41,6 +43,8 @@ const PRIORITY_COLOR: Record<string, string> = {
 export default function AdminSupportPage() {
   const t = useTranslations("support");
   const ta = useTranslations("admin");
+  const { user: me } = useAuth();
+  const mayReply = can(me, "support.manage");
 
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [stats, setStats]     = useState<Stats | null>(null);
@@ -220,6 +224,7 @@ export default function AdminSupportPage() {
                 <p className="text-sm text-[#1f1b16] leading-relaxed bg-sand/30 rounded-xl px-3 py-2.5 whitespace-pre-wrap">{selected.message}</p>
               </div>
 
+              {mayReply && (<>
               {/* Status selector */}
               <div>
                 <p className="text-[10px] font-semibold text-stone uppercase tracking-wider mb-2">{ta("status")}</p>
@@ -261,6 +266,7 @@ export default function AdminSupportPage() {
               <Button variant="primary" className="w-full" loading={saving} onClick={save}>
                 {t("saveReply")}
               </Button>
+              </>)}
             </div>
           </div>
         )}

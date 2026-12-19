@@ -3,7 +3,9 @@ export interface User {
   name: string;
   email: string;
   phone: string | null;
-  role: 'customer' | 'seller' | 'admin';
+  role: 'customer' | 'seller' | 'admin' | 'supervisor';
+  /** Set for supervisor accounts only */
+  permissions?: string[] | null;
   plan: 'starter' | 'managed' | 'premium';
   status: 'active' | 'suspended' | 'banned';
   avatar_path: string | null;

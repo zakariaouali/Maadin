@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Customer;
 
+use App\Support\Permissions;
 use App\Support\Alerts;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderPlacedMail;
@@ -184,7 +185,7 @@ class CheckoutController extends Controller
     private function alertAdmins(Order $order, string $storeName, float|int|string $total): void
     {
         try {
-            foreach (User::where('role', 'admin')->where('status', 'active')->get(['id', 'locale']) as $admin) {
+            foreach (Permissions::team('orders.view') as $admin) {
                 [$title, $body] = NotificationMessages::get('order.managed_new', $admin->locale ?? 'ar', [
                     'number' => $order->order_number,
                     'store' => $storeName,
