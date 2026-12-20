@@ -199,6 +199,9 @@
     "passwordMismatch": "كلمتا المرور غير متطابقتين."
   },
   "products": {
+    "categories": "الفئات",
+    "seeAll": "عرض الكل",
+    "allProducts": "تصفح كل المنتجات",
     "priceRangeNote": "الثمن النهائي حسب اختيارك. راسل البائع للاتفاق عليه.",
     "priceFilter": "الثمن (درهم)",
     "priceFrom": "من",

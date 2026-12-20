@@ -38,6 +38,7 @@ async function fetchProducts(p: {
   sort?: string;
   locale?: string;
   page?: number;
+  perPage?: number;
   min_price?: string;
   max_price?: string;
 }): Promise<{ products: Product[]; lastPage: number }> {
@@ -49,7 +50,7 @@ async function fetchProducts(p: {
     if (p.min_price) q.set("min_price", p.min_price);
     if (p.max_price) q.set("max_price", p.max_price);
     if (p.locale) q.set("locale", p.locale);
-    q.set("per_page", "24");
+    q.set("per_page", String(p.perPage ?? 24));
     if (p.page && p.page > 1) q.set("page", String(p.page));
     const res = await fetch(`${API_URL}/products?${q}`, { next: { revalidate: 30 } });
     if (!res.ok) return { products: [], lastPage: 1 };
@@ -131,10 +132,19 @@ export default async function ProductsPage({
     });
   }
 
+  // Plain /products (no filter, search, sort or page): a row per category instead of one long list.
+  // Picking a category or any filter switches to the full grid below.
+  const overview = !category_id && !search && !sort && !min_price && !max_price && page === 1;
+
   const [{ products, lastPage }, categories] = await Promise.all([
-    fetchProducts({ category_id, search, sort, locale, page, min_price, max_price }),
+    overview ? Promise.resolve({ products: [] as Product[], lastPage: 1 }) : fetchProducts({ category_id, search, sort, locale, page, min_price, max_price }),
     fetchCategories(locale),
   ]);
+
+  const rows = overview
+    ? (await Promise.all(categories.map(async (c) => ({ category: c, ...(await fetchProducts({ category_id: String(c.id), locale, perPage: 10 })) }))))
+        .filter((r) => r.products.length > 0)
+    : [];
 
   // Page links keep the current filters
   const pageHref = (n: number) => ({
@@ -159,7 +169,65 @@ export default async function ProductsPage({
         <ProductFilters categories={categories} />
       </Suspense>
 
-      {products.length === 0 ? (
+      {overview && rows.length > 0 ? (
+        <div className="space-y-10 md:space-y-12">
+          {/* Quick category links: one tap on a phone */}
+          <nav aria-label={t("categories")} className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto pb-1">
+            {rows.map((r) => (
+              <Link key={r.category.id} href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
+                className="shrink-0 px-4 py-2 min-h-[44px] flex items-center text-sm text-ink border border-stone/20 rounded-full bg-white hover:bg-sand transition-colors">
+                {r.category.localised_name ?? r.category.name}
+              </Link>
+            ))}
+          </nav>
+
+          {rows.map((r) => (
+            <section key={r.category.id} aria-labelledby={`cat-${r.category.id}`}>
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 id={`cat-${r.category.id}`} className="font-display text-xl md:text-2xl text-ink">
+                  {r.category.localised_name ?? r.category.name}
+                </h2>
+                <Link href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
+                  className="shrink-0 px-4 py-2 min-h-[44px] flex items-center gap-1.5 text-sm font-semibold text-gold-deep border border-gold-deep/30 rounded-full hover:bg-sand transition-colors">
+                  {t("seeAll")} <span aria-hidden className="rtl:rotate-180">→</span>
+                </Link>
+              </div>
+              {/* Swipe on a phone, scroll on desktop */}
+              <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
+                {r.products.map((p) => (
+                  <div key={p.id} className="w-[46vw] max-w-[230px] sm:w-52 shrink-0 snap-start">
+                    <ProductCard
+              key={p.id}
+              id={p.id}
+              slug={p.slug}
+              name={p.name}
+              price={p.price}
+              priceMax={p.price_max}
+              soldPerMetre={p.sold_per_metre}
+              rating={p.rating}
+              storeName={p.seller?.store_name}
+              storeSlug={p.seller?.store_slug}
+              storeLogoPath={p.seller?.logo_path ?? undefined}
+              categoryName={p.category?.localised_name ?? p.category?.name}
+              imagePath={p.primary_image?.image_path}
+              sellerId={p.seller?.id ?? 0}
+              stockQuantity={p.stock_quantity ?? 0}
+              isMadeToOrder={!!p.is_made_to_order}
+            />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <div className="text-center">
+            <Link href={{ pathname: "/products", query: { sort: "popular" } }}
+              className="inline-flex items-center px-6 py-3 min-h-[44px] text-sm font-semibold border border-stone/20 rounded-lg bg-white hover:bg-sand transition-colors">
+              {t("allProducts")}
+            </Link>
+          </div>
+        </div>
+      ) : products.length === 0 ? (
         <EmptyState
           title={t("noProducts")}
           icon={

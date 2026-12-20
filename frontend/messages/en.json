@@ -199,6 +199,9 @@
     "passwordMismatch": "Passwords do not match."
   },
   "products": {
+    "categories": "Categories",
+    "seeAll": "See all",
+    "allProducts": "Browse all products",
     "priceRangeNote": "The final price depends on your choice. Message the seller to agree on it.",
     "priceFilter": "Price (MAD)",
     "priceFrom": "From",
