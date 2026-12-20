@@ -200,7 +200,7 @@
   },
   "products": {
     "categories": "الفئات",
-    "seeAll": "عرض الكل",
+    "seeAll": "عرض الكل", "piecesCount": "{count} قطعة",
     "allProducts": "تصفح كل المنتجات",
     "priceRangeNote": "الثمن النهائي حسب اختيارك. راسل البائع للاتفاق عليه.",
     "priceFilter": "الثمن (درهم)",
