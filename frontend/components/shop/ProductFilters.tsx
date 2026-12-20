@@ -26,6 +26,23 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   const currentSort = searchParams.get("sort") ?? "popular";
   const currentSearch = searchParams.get("search") ?? "";
 
+  const minPrice = searchParams.get("min_price") ?? "";
+  const maxPrice = searchParams.get("max_price") ?? "";
+
+  // Both ends are optional; an empty box removes that limit
+  const handlePrice = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    let low = String(data.get("min_price") ?? "");
+    let high = String(data.get("max_price") ?? "");
+    if (low && high && Number(low) > Number(high)) [low, high] = [high, low];
+    if (low) params.set("min_price", low); else params.delete("min_price");
+    if (high) params.set("max_price", high); else params.delete("max_price");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
   const updateParam = useCallback(
     (key: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -48,7 +65,8 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3 mb-8">
+    <div className="mb-8 space-y-3">
+    <div className="flex flex-col sm:flex-row gap-3">
       {/* Search */}
       <form onSubmit={handleSearch} className="flex gap-2 flex-1">
         <input
@@ -103,6 +121,24 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
         <option value="price_high">{t("sortPriceHigh")}</option>
         <option value="rating">{t("sortRating")}</option>
       </select>
+    </div>
+
+      {/* Price range: the key refills the boxes when the address changes */}
+      <form key={`${minPrice}-${maxPrice}`} onSubmit={handlePrice} className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-stone">{t("priceFilter")}</span>
+        <input name="min_price" type="number" min="0" step="any" defaultValue={minPrice} placeholder={t("priceFrom")} aria-label={t("priceFrom")}
+          className="w-28 border border-stone/30 rounded-sm px-3 py-2 text-sm outline-none focus:border-gold-deep" />
+        <span className="text-stone">–</span>
+        <input name="max_price" type="number" min="0" step="any" defaultValue={maxPrice} placeholder={t("priceUpTo")} aria-label={t("priceUpTo")}
+          className="w-28 border border-stone/30 rounded-sm px-3 py-2 text-sm outline-none focus:border-gold-deep" />
+        <button type="submit" className="border border-stone/30 bg-white hover:bg-sand px-4 py-2 rounded-sm text-sm transition-colors">{t("filterBy")}</button>
+        {(minPrice || maxPrice) && (
+          <button type="button" className="text-sm text-gold-deep hover:underline"
+            onClick={() => { const p = new URLSearchParams(searchParams.toString()); ["min_price", "max_price", "page"].forEach((k) => p.delete(k)); router.push(`${pathname}?${p.toString()}`); }}>
+            {t("priceClear")}
+          </button>
+        )}
+      </form>
     </div>
   );
 }

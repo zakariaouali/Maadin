@@ -30,7 +30,7 @@ class SearchController extends Controller
             ->where(fn($sq) => $sq->where('name', 'LIKE', $like)->orWhere('short_description', 'LIKE', $like))
             ->orderByRaw("CASE WHEN name LIKE ? THEN 0 ELSE 1 END", [$like])
             ->limit(5)
-            ->get(['id', 'name', 'slug', 'price', 'seller_id']);
+            ->get(['id', 'name', 'slug', 'price', 'price_max', 'seller_id']);
 
         $stores = Seller::where('status', 'verified')
             ->where(fn($sq) => $sq->where('store_name', 'LIKE', $like)->orWhere('store_description', 'LIKE', $like))
@@ -75,7 +75,7 @@ class SearchController extends Controller
                 $pq->whereIn('category_id', Category::idsIncludingChildren($request->integer('category_id')));
             }
             if (is_numeric($request->query('min_price'))) {
-                $pq->where('price', '>=', (float) $request->query('min_price'));
+                $pq->whereRaw('COALESCE(price_max, price) >= ?', [(float) $request->query('min_price')]);
             }
             if (is_numeric($request->query('max_price'))) {
                 $pq->where('price', '<=', (float) $request->query('max_price'));

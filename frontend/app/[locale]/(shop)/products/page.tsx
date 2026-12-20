@@ -14,6 +14,7 @@ interface Product {
   name: string;
   slug: string;
   price: string;
+  price_max?: string | null;
   rating: string;
   stock_quantity: number;
   is_made_to_order?: boolean;
@@ -36,12 +37,16 @@ async function fetchProducts(p: {
   sort?: string;
   locale?: string;
   page?: number;
+  min_price?: string;
+  max_price?: string;
 }): Promise<{ products: Product[]; lastPage: number }> {
   try {
     const q = new URLSearchParams();
     if (p.category_id) q.set("category_id", p.category_id);
     if (p.search) q.set("search", p.search);
     if (p.sort) q.set("sort", p.sort);
+    if (p.min_price) q.set("min_price", p.min_price);
+    if (p.max_price) q.set("max_price", p.max_price);
     if (p.locale) q.set("locale", p.locale);
     q.set("per_page", "24");
     if (p.page && p.page > 1) q.set("page", String(p.page));
@@ -105,10 +110,10 @@ export default async function ProductsPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category_id?: string; category?: string; search?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{ category_id?: string; category?: string; search?: string; sort?: string; page?: string; min_price?: string; max_price?: string }>;
 }) {
   const { locale } = await params;
-  const { category_id, category, search, sort, page: pageParam } = await searchParams;
+  const { category_id, category, search, sort, page: pageParam, min_price, max_price } = await searchParams;
   const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const t = await getTranslations({ locale, namespace: "products" });
   const tu = await getTranslations({ locale, namespace: "ui" });
@@ -126,7 +131,7 @@ export default async function ProductsPage({
   }
 
   const [{ products, lastPage }, categories] = await Promise.all([
-    fetchProducts({ category_id, search, sort, locale, page }),
+    fetchProducts({ category_id, search, sort, locale, page, min_price, max_price }),
     fetchCategories(locale),
   ]);
 
@@ -137,6 +142,8 @@ export default async function ProductsPage({
       ...(category_id ? { category_id } : {}),
       ...(search ? { search } : {}),
       ...(sort ? { sort } : {}),
+      ...(min_price ? { min_price } : {}),
+      ...(max_price ? { max_price } : {}),
       ...(n > 1 ? { page: String(n) } : {}),
     },
   });
@@ -170,6 +177,7 @@ export default async function ProductsPage({
               slug={p.slug}
               name={p.name}
               price={p.price}
+              priceMax={p.price_max}
               rating={p.rating}
               storeName={p.seller?.store_name}
               storeSlug={p.seller?.store_slug}

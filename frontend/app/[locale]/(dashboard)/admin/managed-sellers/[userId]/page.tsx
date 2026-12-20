@@ -9,7 +9,7 @@ import Image from "next/image";
 import { getImageUrl } from "@/lib/image";
 import { Link } from "@/i18n/navigation";
 import { CategoryOptions } from "@/components/shop/CategoryOptions";
-import { formatDate, formatPrice, timeAgo } from "@/lib/i18n-helpers";
+import { formatPriceRange, formatDate, formatPrice, timeAgo } from "@/lib/i18n-helpers";
 import { PlanName } from "@/components/ui/RoleName";
 import { OrderPanel } from "@/components/admin/OrderPanel";
 import { SuccessToast } from "@/components/ui/SuccessToast";
@@ -20,7 +20,7 @@ interface Category { id: number; name: string; }
 interface ProductImage { id: number; image_path: string; is_primary: boolean; }
 
 interface ProductDetail {
-  id: number; name: string; price: string; stock_quantity: number; is_made_to_order?: boolean;
+  id: number; name: string; price: string; price_max?: string | null; stock_quantity: number; is_made_to_order?: boolean;
   description: string; short_description: string | null; sku: string | null;
   is_active: boolean; is_approved: boolean; created_at: string;
   images: ProductImage[];
@@ -39,7 +39,7 @@ interface AccountDetail {
     products_count: number; orders_count: number;
   } | null;
   orders: { id: number; status: string; total_price: string; created_at: string; customer: { name: string } | null }[];
-  products: { id: number; name: string; price: string; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
+  products: { id: number; name: string; price: string; price_max?: string | null; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
   conversations: { id: number; unread_count: number; last_message_at: string; buyer: { name: string; avatar_path: string | null }; product: { name: string } | null }[];
 }
 
@@ -70,6 +70,7 @@ function ProductEditModal({
     short_description: initial.short_description ?? "",
     description: initial.description,
     price: initial.price,
+    price_max: initial.price_max ?? "",
     stock_quantity: String(initial.stock_quantity),
     is_made_to_order: !!initial.is_made_to_order,
     sku: initial.sku ?? "",
@@ -92,6 +93,7 @@ function ProductEditModal({
       const { data } = await api.put(`/admin/products/${initial.id}`, {
         ...form,
         price: parseFloat(form.price),
+        price_max: form.price_max ? parseFloat(form.price_max) : null,
         stock_quantity: form.is_made_to_order ? 0 : parseInt(form.stock_quantity),
         category_id: parseInt(form.category_id),
         sku: form.sku || null,
@@ -150,6 +152,12 @@ function ProductEditModal({
         <div>
           <label className="text-xs font-semibold text-stone uppercase tracking-wide mb-1 block">{t("priceMad")}</label>
           <input className={field} type="number" min="0.01" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold text-stone uppercase tracking-wide mb-1 block">{tu("priceTo")}</label>
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
         <div>
           <label className="text-xs font-semibold text-stone uppercase tracking-wide mb-1 block">{t("stock")}</label>
@@ -484,7 +492,7 @@ function AddProductModal({
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
   const [form, setForm] = useState({
-    name: "", short_description: "", description: "", price: "", stock_quantity: "99", is_made_to_order: false, sku: "",
+    name: "", short_description: "", description: "", price: "", price_max: "", stock_quantity: "99", is_made_to_order: false, sku: "",
     category_id: categories[0] ? String(categories[0].id) : "",
   });
   const [saving, setSaving] = useState(false);
@@ -498,6 +506,7 @@ function AddProductModal({
       const { data } = await api.post(`/admin/managed-sellers/${userId}/products`, {
         ...form,
         price: parseFloat(form.price),
+        price_max: form.price_max ? parseFloat(form.price_max) : null,
         stock_quantity: form.is_made_to_order ? 0 : parseInt(form.stock_quantity),
         category_id: parseInt(form.category_id),
         sku: form.sku || null,
@@ -527,6 +536,12 @@ function AddProductModal({
         <div>
           <label className={label}>{t("priceMad")} *</label>
           <input className={field} type="number" min="0.01" max="99999.99" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} required />
+        </div>
+
+        <div>
+          <label className={label}>{tu("priceTo")}</label>
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
         <div>
           <label className={label}>{t("stock")} *</label>
@@ -605,6 +620,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
         ...p,
         name: updated.name,
         price: updated.price,
+        price_max: updated.price_max,
         stock_quantity: updated.stock_quantity,
         is_made_to_order: updated.is_made_to_order,
         is_active: updated.is_active,
@@ -856,7 +872,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
                       </div>
                       <div className="p-3">
                         <p className="text-xs font-semibold text-ink line-clamp-1">{p.name}</p>
-                        <p className="text-xs text-gold-deep font-bold mt-1">{formatPrice(p.price)}</p>
+                        <p className="text-xs text-gold-deep font-bold mt-1">{formatPriceRange(p.price, p.price_max)}</p>
                         <p className="text-[10px] text-stone mt-0.5">{tu("stockLabel")} {p.stock_quantity}</p>
                       </div>
                     </button>

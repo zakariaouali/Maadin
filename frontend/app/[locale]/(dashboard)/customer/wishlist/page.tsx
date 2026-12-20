@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import api from "@/lib/api";
 import { getImageUrl } from "@/lib/image";
 import { Button, EmptyState, PageHeader, Spinner } from "@/components/ui";
-import { formatPrice } from "@/lib/i18n-helpers";
+import { formatPriceRange, formatPrice } from "@/lib/i18n-helpers";
 
 interface WishlistItem {
   id: number;
@@ -16,6 +16,7 @@ interface WishlistItem {
     name: string;
     slug: string;
     price: string;
+    price_max?: string | null;
     rating: string;
     primary_image?: { image_path: string };
     seller?: { store_name: string; store_slug: string };
@@ -96,7 +97,7 @@ export default function WishlistPage() {
                   {item.product.seller && (
                     <p className="text-xs text-stone">{item.product.seller.store_name}</p>
                   )}
-                  <p className="text-sm font-semibold text-ink mt-auto pt-1">{formatPrice(item.product.price)}</p>
+                  <p className="text-sm font-semibold text-ink mt-auto pt-1">{formatPriceRange(item.product.price, item.product.price_max)}</p>
                 </div>
 
                 {/* Actions */}

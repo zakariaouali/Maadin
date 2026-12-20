@@ -12,12 +12,13 @@ class Product extends Model
 
     protected $fillable = [
         'seller_id', 'category_id', 'name', 'slug', 'description',
-        'short_description', 'price', 'cost', 'stock_quantity', 'is_made_to_order', 'sku',
+        'short_description', 'price', 'price_max', 'cost', 'stock_quantity', 'is_made_to_order', 'sku',
         'rating', 'total_reviews', 'total_sales', 'is_active', 'is_approved',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'price_max' => 'decimal:2',
         'cost' => 'decimal:2',
         'rating' => 'decimal:2',
         'is_active' => 'boolean',
@@ -58,6 +59,16 @@ class Product extends Model
     public function primaryImage()
     {
         return $this->hasOne(ProductImage::class)->where('is_primary', true);
+    }
+
+    /** Rules for the optional upper price: it has to be above the starting price. */
+    public static function priceMaxRules($price): array
+    {
+        return ['nullable', 'numeric', 'max:99999.99', function (string $attribute, $value, \Closure $fail) use ($price) {
+            if (is_numeric($price) && is_numeric($value) && (float) $value <= (float) $price) {
+                $fail(__('The highest price must be more than the starting price.'));
+            }
+        }];
     }
 
     /** "Most popular": our own stores first, then the most sold, then the newest. */

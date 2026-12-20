@@ -284,5 +284,7 @@
     "You can save up to :count addresses.": "Vous pouvez enregistrer jusqu'à :count adresses.",
     "Address deleted": "Adresse supprimée",
     "Please try again in a moment.": "Veuillez réessayer dans un instant.",
-    "Verification failed. Please try again.": "La vérification a échoué. Veuillez réessayer."
+    "Verification failed. Please try again.": "La vérification a échoué. Veuillez réessayer.",
+    "The highest price must be more than the starting price.": "Le prix maximum doit être supérieur au prix de départ.",
+    "The price of \":name\" is agreed with the seller. Remove it from your cart and message the seller.": "Le prix de « :name » se convient avec le vendeur. Retirez-le du panier et écrivez au vendeur."
 }

@@ -71,6 +71,14 @@ export function formatPrice(value: number | string, locale?: string): string {
   return `${formatAmount(value, locale)} ${currencyLabel(locale)}`;
 }
 
+/** One price, or "200 – 350 MAD" for a product with a range ("من 200 إلى 350 درهم" in Arabic). */
+export function formatPriceRange(value: number | string, max?: number | string | null, locale?: string): string {
+  if (max === null || max === undefined || max === "") return formatPrice(value, locale);
+  const low = formatAmount(value, locale);
+  const high = formatPrice(max, locale);
+  return resolveLocale(locale) === "ar" ? `من ${low} إلى ${high}` : `${low} – ${high}`;
+}
+
 /** "26 Sep 2026" in the visitor's language. */
 export function formatDate(value: string | number | Date, locale?: string): string {
   const d = new Date(value);

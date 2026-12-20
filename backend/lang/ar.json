@@ -284,5 +284,7 @@
     "You can save up to :count addresses.": "يمكنكم حفظ ما يصل إلى :count عناوين.",
     "Address deleted": "تم حذف العنوان",
     "Please try again in a moment.": "يرجى المحاولة مرة أخرى بعد قليل.",
-    "Verification failed. Please try again.": "فشل التحقق. يرجى المحاولة مرة أخرى."
+    "Verification failed. Please try again.": "فشل التحقق. يرجى المحاولة مرة أخرى.",
+    "The highest price must be more than the starting price.": "يجب أن يكون أعلى سعر أكبر من سعر البداية.",
+    "The price of \":name\" is agreed with the seller. Remove it from your cart and message the seller.": "يتم الاتفاق على ثمن \":name\" مع البائع. احذفه من السلة وراسل البائع."
 }

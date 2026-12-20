@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
 interface Product {
-  id: number; name: string; slug: string; price: string; rating: string;
+  id: number; name: string; slug: string; price: string; price_max?: string | null; rating: string;
   seller_id: number; stock_quantity: number; is_made_to_order?: boolean;
   primary_image?: { image_path: string } | null;
   seller?: { store_name: string; store_slug: string; logo_path: string | null } | null;
@@ -154,6 +154,7 @@ function SearchPageInner() {
                     name={p.name}
                     slug={p.slug}
                     price={Number(p.price)}
+                    priceMax={p.price_max}
                     rating={Number(p.rating)}
                     imagePath={p.primary_image?.image_path}
                     categoryName={p.category?.localised_name ?? p.category?.name}

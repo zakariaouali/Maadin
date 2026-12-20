@@ -9,7 +9,7 @@ import api, { apiErrorMessage } from "@/lib/api";
 import { getImageUrl } from "@/lib/image";
 import { Alert, Badge, Button, Modal, PageHeader, Spinner } from "@/components/ui";
 import { CategoryOptions } from "@/components/shop/CategoryOptions";
-import { currencyLabel, formatAmount, formatDate, formatPrice } from "@/lib/i18n-helpers";
+import { formatPriceRange, currencyLabel, formatAmount, formatDate, formatPrice } from "@/lib/i18n-helpers";
 
 interface ProductImage { id: number; image_path: string; is_primary: boolean; }
 interface Category { id: number; name: string; }
@@ -19,6 +19,7 @@ interface ProductDetail {
   name: string;
   slug: string;
   price: string;
+  price_max?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
   rating: string;
@@ -47,6 +48,7 @@ interface ProductRow {
   id: number;
   name: string;
   price: string;
+  price_max?: string | null;
   is_active: boolean;
   is_approved: boolean;
   created_at: string;
@@ -89,6 +91,7 @@ function EditForm({
     short_description: product.short_description ?? "",
     description: product.description,
     price: product.price,
+    price_max: product.price_max ?? "",
     stock_quantity: String(product.stock_quantity),
     is_made_to_order: !!product.is_made_to_order,
     sku: product.sku ?? "",
@@ -112,6 +115,7 @@ function EditForm({
       const payload = {
         ...form,
         price: parseFloat(form.price),
+        price_max: form.price_max ? parseFloat(form.price_max) : null,
         stock_quantity: form.is_made_to_order ? 0 : parseInt(form.stock_quantity),
         category_id: parseInt(form.category_id),
         sku: form.sku || null,
@@ -178,6 +182,12 @@ function EditForm({
         <div>
           <label className="text-xs font-medium text-stone uppercase tracking-wide mb-1 block">{t("priceMad")}</label>
           <input className={field} type="number" min="0.01" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} />
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-stone uppercase tracking-wide mb-1 block">{tu("priceTo")}</label>
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
 
         <div>
@@ -407,8 +417,7 @@ function ProductModal({
                 <p className="text-sm text-stone mt-1 leading-relaxed">{product.short_description}</p>
               )}
               <div className="flex items-end gap-3 mt-3">
-                <span className="text-2xl font-extrabold text-ink">{formatAmount(product.price)}</span>
-                <span className="text-base text-stone mb-0.5">{currencyLabel()}</span>
+                <span className="text-2xl font-extrabold text-ink">{formatPriceRange(product.price, product.price_max)}</span>
               </div>
               {Number(product.rating) > 0 && (
                 <div className="flex items-center gap-1.5 mt-1.5">
@@ -611,7 +620,7 @@ export default function AdminProductsPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-ink truncate">{p.name}</p>
                 <p className="text-xs text-stone mt-0.5">
-                  {p.seller.store_name} · {p.category.name} · {formatPrice(p.price)}
+                  {p.seller.store_name} · {p.category.name} · {formatPriceRange(p.price, p.price_max)}
                 </p>
                 <p className="text-xs text-stone/60 mt-0.5">{formatDate(p.created_at)}</p>
               </div>

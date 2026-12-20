@@ -199,6 +199,11 @@
     "passwordMismatch": "Les mots de passe ne correspondent pas."
   },
   "products": {
+    "priceRangeNote": "Le prix final dépend de votre choix. Écrivez au vendeur pour le fixer.",
+    "priceFilter": "Prix (MAD)",
+    "priceFrom": "De",
+    "priceUpTo": "À",
+    "priceClear": "Effacer le prix",
     "title": "Produits",
     "metaTitle": "Produits artisanaux marocains | Martisana",
     "metaDescription": "Parcourez des produits marocains authentiques faits main — poterie, maroquinerie, textiles, bijoux et plus encore, proposés par des artisans vérifiés à Marrakech.",
@@ -972,6 +977,9 @@
     "subject_support_ticket": "Ticket de support"
   },
   "ui": {
+    "priceTo": "Prix maximum (facultatif)",
+    "priceToHint": "Laissez vide pour un prix fixe. Avec une fourchette, le client écrit au vendeur pour commander.",
+    "askPrice": "Demander le prix",
     "team": "Équipe",
     "roleSupervisor": "Superviseur",
     "orderNotFound": "Commande introuvable.",

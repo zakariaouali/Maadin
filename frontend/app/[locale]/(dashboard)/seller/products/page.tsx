@@ -11,7 +11,7 @@ import { uploadToCloudinary } from "@/lib/cloudinary";
 import { Alert, Badge, Button, EmptyState, Input, Modal, PageHeader, Spinner } from "@/components/ui";
 import { CategoryOptions } from "@/components/shop/CategoryOptions";
 import { SuccessToast } from "@/components/ui/SuccessToast";
-import { formatPrice, localizedName, resolveLocale } from "@/lib/i18n-helpers";
+import { formatPriceRange, formatPrice, localizedName, resolveLocale } from "@/lib/i18n-helpers";
 
 const MAX_IMAGES = 5;
 
@@ -22,6 +22,9 @@ interface Product {
   name: string;
   slug: string;
   price: string;
+  price_max?: string | null;
+  description?: string;
+  sku?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
   is_active: boolean;
@@ -30,7 +33,7 @@ interface Product {
   images?: ProductImage[];
 }
 
-const emptyForm = { name: "", description: "", price: "", stock: "", made_to_order: false, category_id: "", sku: "", is_active: true };
+const emptyForm = { name: "", description: "", price: "", price_max: "", stock: "", made_to_order: false, category_id: "", sku: "", is_active: true };
 
 export default function SellerProductsPage() {
   const tu = useTranslations("ui");
@@ -109,12 +112,13 @@ export default function SellerProductsPage() {
     setEditingId(p.id);
     setForm({
       name: p.name,
-      description: "",
+      description: p.description ?? "",
       price: p.price,
+      price_max: p.price_max ?? "",
       stock: String(p.stock_quantity),
       made_to_order: !!p.is_made_to_order,
       category_id: String(p.category?.id ?? ""),
-      sku: "",
+      sku: p.sku ?? "",
       is_active: p.is_active,
     });
     setError("");
@@ -132,6 +136,7 @@ export default function SellerProductsPage() {
       name: form.name,
       description: form.description,
       price: Number(form.price),
+      price_max: form.price_max ? Number(form.price_max) : null,
       stock_quantity: form.made_to_order ? 0 : Number(form.stock),
       is_made_to_order: form.made_to_order,
       category_id: Number(form.category_id),
@@ -306,7 +311,7 @@ export default function SellerProductsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-ink truncate">{p.name}</p>
                     <p className="text-xs text-stone mt-0.5">
-                      {p.category ? localizedName(p.category, resolveLocale()) : ""} · {formatPrice(p.price)} · {tu("stockLabel")} {p.stock_quantity}
+                      {p.category ? localizedName(p.category, resolveLocale()) : ""} · {formatPriceRange(p.price, p.price_max)} · {tu("stockLabel")} {p.stock_quantity}
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
                       {p.is_approved ? (
@@ -380,6 +385,10 @@ export default function SellerProductsPage() {
               value={form.made_to_order ? "" : form.stock} disabled={form.made_to_order}
               onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} required={!form.made_to_order} />
           </div>
+
+          <Input label={tu("priceTo")} id="p_price_max" type="number" step="0.01" min="0.01"
+            value={form.price_max} onChange={(e) => setForm((f) => ({ ...f, price_max: e.target.value }))} />
+          <p className="text-xs text-stone -mt-2">{tu("priceToHint")}</p>
 
           <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
             <input type="checkbox" checked={form.made_to_order}

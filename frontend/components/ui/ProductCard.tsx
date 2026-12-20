@@ -6,13 +6,15 @@ import { Link } from "@/i18n/navigation";
 import { getImageUrl } from "@/lib/image";
 import { MADE_TO_ORDER_MAX, useCartStore } from "@/store/cartStore";
 import { useLocale, useTranslations } from "next-intl";
-import { currencyLabel, formatAmount } from "@/lib/i18n-helpers";
+import { currencyLabel, formatAmount, formatPriceRange } from "@/lib/i18n-helpers";
 
 interface ProductCardProps {
   id: number;
   slug: string;
   name: string;
   price: string | number;
+  /** Set when the product has a price range: agreed with the seller, not added to the cart */
+  priceMax?: string | number | null;
   rating?: string | number;
   storeName?: string;
   storeSlug?: string;
@@ -26,7 +28,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({
-  id, slug, name, price, rating, storeName, storeSlug, storeLogoPath,
+  id, slug, name, price, priceMax, rating, storeName, storeSlug, storeLogoPath,
   categoryName, imagePath, sellerId, stockQuantity = 0, isMadeToOrder = false,
 }: ProductCardProps) {
   const tu = useTranslations("ui");
@@ -94,6 +96,11 @@ export function ProductCard({
           )}
 
           {/* Add to cart overlay */}
+          {priceMax ? (
+            <span className="absolute bottom-0 inset-x-0 py-2.5 text-center text-xs font-semibold tracking-wide bg-ink/90 text-white translate-y-full group-hover:translate-y-0 transition-all duration-300">
+              {tu("askPrice")}
+            </span>
+          ) : (
           <button
             onClick={handleAddToCart}
             disabled={soldOut}
@@ -108,6 +115,7 @@ export function ProductCard({
           >
             {added ? tu("addedToCart") : soldOut ? tu("outOfStock") : tu("addToCart")}
           </button>
+          )}
         </div>
       </Link>
 
@@ -146,8 +154,12 @@ export function ProductCard({
         {/* Price + rating */}
         <div className="flex items-center justify-between mt-1.5 pt-2 border-t border-stone/10">
           <span className="font-semibold text-ink text-sm">
-            {formatAmount(price, locale)}
-            <span className="text-[10px] text-stone font-normal ms-1">{currencyLabel(locale)}</span>
+            {priceMax ? formatPriceRange(price, priceMax, locale) : (
+              <>
+                {formatAmount(price, locale)}
+                <span className="text-[10px] text-stone font-normal ms-1">{currencyLabel(locale)}</span>
+              </>
+            )}
           </span>
           {rating && Number(rating) > 0 && (
             <span className="flex items-center gap-1 text-[11px] text-stone">

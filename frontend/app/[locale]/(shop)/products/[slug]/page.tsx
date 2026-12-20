@@ -10,7 +10,7 @@ import { ProductImageGallery } from "@/components/shop/ProductImageGallery";
 import { getImageUrl } from "@/lib/image";
 import { ProductReviews, ReviewsSkeleton } from "./ProductReviews";
 import type { Metadata } from "next";
-import { formatPrice } from "@/lib/i18n-helpers";
+import { formatPriceRange, formatPrice } from "@/lib/i18n-helpers";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -28,6 +28,7 @@ interface ProductDetail {
   description: string;
   short_description?: string;
   price: string;
+  price_max?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
   rating: string;
@@ -131,8 +132,9 @@ export default async function ProductDetailPage({
       ? { "@type": "Brand", name: product.seller.store_name }
       : undefined,
     offers: {
-      "@type": "Offer",
-      price: product.price,
+      ...(product.price_max
+        ? { "@type": "AggregateOffer", lowPrice: product.price, highPrice: product.price_max }
+        : { "@type": "Offer", price: product.price }),
       priceCurrency: "MAD",
       availability: madeToOrder
         ? "https://schema.org/MadeToOrder"
@@ -227,7 +229,7 @@ export default async function ProductDetailPage({
             )}
 
             {/* Price */}
-            <p className="text-3xl font-semibold text-ink">{formatPrice(product.price, locale)}</p>
+            <p className="text-3xl font-semibold text-ink">{formatPriceRange(product.price, product.price_max, locale)}</p>
 
             {/* Stock */}
             <div className="flex items-center gap-2">
@@ -272,6 +274,7 @@ export default async function ProductDetailPage({
                 name: product.name,
                 slug: product.slug,
                 price: product.price,
+                price_max: product.price_max,
                 stock_quantity: product.stock_quantity,
                 is_made_to_order: madeToOrder,
                 seller: product.seller,

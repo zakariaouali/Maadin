@@ -86,6 +86,12 @@ class CheckoutController extends Controller
                     ]);
                 }
 
+                // A price range has no single amount to charge: the price is agreed with the seller
+                if ($product->price_max !== null) {
+                    throw ValidationException::withMessages([
+                        'items' => __('The price of ":name" is agreed with the seller. Remove it from your cart and message the seller.', ['name' => $product->name]),
+                    ]);
+                }
                 // "Sur commande" products are made after the order: no stock to run out of
                 if (!$product->is_made_to_order && $product->stock_quantity < $cartItem['quantity']) {
                     throw ValidationException::withMessages([

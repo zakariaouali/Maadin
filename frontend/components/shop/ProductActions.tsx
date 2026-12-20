@@ -14,6 +14,7 @@ interface ProductActionsProps {
     name: string;
     slug: string;
     price: string;
+    price_max?: string | null;
     stock_quantity: number;
     is_made_to_order?: boolean;
     seller?: { id: number; user_id: number; store_name: string };
@@ -89,7 +90,13 @@ export function ProductActions({ product, initialInWishlist }: ProductActionsPro
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Cart button */}
+      {/* Cart button; a price range is agreed with the seller instead */}
+      {product.price_max ? (
+        <>
+          <p className="text-sm text-stone">{t("priceRangeNote")}</p>
+          <Button variant="primary" size="lg" className="w-full" onClick={() => setShowMessage(true)}>{t("messageSeller")}</Button>
+        </>
+      ) : (
       <Button
         variant="primary"
         size="lg"
@@ -99,6 +106,7 @@ export function ProductActions({ product, initialInWishlist }: ProductActionsPro
       >
         {outOfStock ? t("outOfStock") : added ? `✓ ${t("added")}` : t("addToCart")}
       </Button>
+      )}
 
       <div className="flex gap-3">
         {/* Wishlist */}
@@ -112,7 +120,7 @@ export function ProductActions({ product, initialInWishlist }: ProductActionsPro
         </Button>
 
         {/* Message seller */}
-        {product.seller && (
+        {product.seller && !product.price_max && (
           <Button
             variant="ghost"
             className="flex-1 border border-stone/30"
