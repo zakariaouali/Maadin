@@ -24,7 +24,7 @@ class OrderController extends Controller
         abort_if(!$seller, 404, __('No store found for this account.'));
 
         $orders = $seller->orders()
-            ->with(['items.product:id,slug', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone'])
+            ->with(['items.product:id,slug,sold_per_metre', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -37,7 +37,7 @@ class OrderController extends Controller
         abort_if(!$seller, 404, __('No store found for this account.'));
 
         $order = $seller->orders()
-            ->with(['items.product:id,slug', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone'])
+            ->with(['items.product:id,slug,sold_per_metre', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone'])
             ->findOrFail($id);
 
         return response()->json($order);
@@ -58,6 +58,6 @@ class OrderController extends Controller
         $order = $statuses->change($order, $validated['status'], $validated['tracking_number'] ?? null);
         Alerts::admins('order_status', [$order->order_number, $seller->store_name, $validated['status']], '/admin/orders');
 
-        return response()->json($order->load(['items.product:id,slug', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone']));
+        return response()->json($order->load(['items.product:id,slug,sold_per_metre', 'items.product.primaryImage:id,product_id,image_path', 'customer:id,name,phone']));
     }
 }

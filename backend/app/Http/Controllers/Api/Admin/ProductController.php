@@ -28,6 +28,7 @@ class ProductController extends Controller
             'price_max' => Product::priceMaxRules($request->input('price', $product->price)),
             'stock_quantity'  => 'sometimes|required|integer|min:0',
             'is_made_to_order' => 'sometimes|boolean',
+            'sold_per_metre' => 'sometimes|boolean',
             'sku'            => 'nullable|string|max:100|unique:products,sku,' . $product->id,
             'is_active'       => 'sometimes|boolean',
         ]);

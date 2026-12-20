@@ -258,7 +258,7 @@ export default function CheckoutPage() {
                             }
                           </div>
                           <span className="text-stone line-clamp-1 flex-1 me-2">
-                            {item.name} <span className="text-stone/60">×{item.quantity}</span>
+                            {item.name} <span className="text-stone/60">×{item.quantity}{item.sold_per_metre ? " m" : ""}</span>
                           </span>
                           <span className="text-ink shrink-0 font-medium">
                             {formatPrice(item.price * item.quantity, locale)}

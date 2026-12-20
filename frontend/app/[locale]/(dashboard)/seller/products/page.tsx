@@ -27,13 +27,14 @@ interface Product {
   sku?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
+  sold_per_metre?: boolean;
   is_active: boolean;
   is_approved: boolean;
   category?: { id: number; name: string };
   images?: ProductImage[];
 }
 
-const emptyForm = { name: "", description: "", price: "", price_max: "", stock: "", made_to_order: false, category_id: "", sku: "", is_active: true };
+const emptyForm = { name: "", description: "", price: "", price_max: "", stock: "", made_to_order: false, sold_per_metre: false, category_id: "", sku: "", is_active: true };
 
 export default function SellerProductsPage() {
   const tu = useTranslations("ui");
@@ -117,6 +118,7 @@ export default function SellerProductsPage() {
       price_max: p.price_max ?? "",
       stock: String(p.stock_quantity),
       made_to_order: !!p.is_made_to_order,
+      sold_per_metre: !!p.sold_per_metre,
       category_id: String(p.category?.id ?? ""),
       sku: p.sku ?? "",
       is_active: p.is_active,
@@ -139,6 +141,7 @@ export default function SellerProductsPage() {
       price_max: form.price_max ? Number(form.price_max) : null,
       stock_quantity: form.made_to_order ? 0 : Number(form.stock),
       is_made_to_order: form.made_to_order,
+      sold_per_metre: form.sold_per_metre,
       category_id: Number(form.category_id),
       sku: form.sku || undefined,
       is_active: form.is_active,
@@ -394,6 +397,11 @@ export default function SellerProductsPage() {
             <input type="checkbox" checked={form.made_to_order}
               onChange={(e) => setForm((f) => ({ ...f, made_to_order: e.target.checked }))} className="accent-gold-deep" />
             <span>{tu("madeToOrderLabel")}</span>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
+            <input type="checkbox" checked={form.sold_per_metre}
+              onChange={(e) => setForm((f) => ({ ...f, sold_per_metre: e.target.checked }))} className="accent-gold-deep" />
+            <span>{tu("soldPerMetreLabel")}</span>
           </label>
 
           <Input label={t("productSku")} id="p_sku" value={form.sku}

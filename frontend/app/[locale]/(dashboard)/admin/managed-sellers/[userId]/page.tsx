@@ -20,7 +20,7 @@ interface Category { id: number; name: string; }
 interface ProductImage { id: number; image_path: string; is_primary: boolean; }
 
 interface ProductDetail {
-  id: number; name: string; price: string; price_max?: string | null; stock_quantity: number; is_made_to_order?: boolean;
+  id: number; name: string; price: string; price_max?: string | null; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean;
   description: string; short_description: string | null; sku: string | null;
   is_active: boolean; is_approved: boolean; created_at: string;
   images: ProductImage[];
@@ -39,7 +39,7 @@ interface AccountDetail {
     products_count: number; orders_count: number;
   } | null;
   orders: { id: number; status: string; total_price: string; created_at: string; customer: { name: string } | null }[];
-  products: { id: number; name: string; price: string; price_max?: string | null; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
+  products: { id: number; name: string; price: string; price_max?: string | null; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
   conversations: { id: number; unread_count: number; last_message_at: string; buyer: { name: string; avatar_path: string | null }; product: { name: string } | null }[];
 }
 
@@ -73,6 +73,7 @@ function ProductEditModal({
     price_max: initial.price_max ?? "",
     stock_quantity: String(initial.stock_quantity),
     is_made_to_order: !!initial.is_made_to_order,
+    sold_per_metre: !!initial.sold_per_metre,
     sku: initial.sku ?? "",
     category_id: String(initial.category.id),
     is_active: initial.is_active,
@@ -166,6 +167,10 @@ function ProductEditModal({
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("soldPerMetreLabel")}</span>
         </label>
         <div>
           <label className="text-xs font-semibold text-stone uppercase tracking-wide mb-1 block">{t("categories")}</label>
@@ -492,7 +497,7 @@ function AddProductModal({
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
   const [form, setForm] = useState({
-    name: "", short_description: "", description: "", price: "", price_max: "", stock_quantity: "99", is_made_to_order: false, sku: "",
+    name: "", short_description: "", description: "", price: "", price_max: "", stock_quantity: "99", is_made_to_order: false, sold_per_metre: false, sku: "",
     category_id: categories[0] ? String(categories[0].id) : "",
   });
   const [saving, setSaving] = useState(false);
@@ -550,6 +555,10 @@ function AddProductModal({
         <label className="sm:col-span-2 flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("soldPerMetreLabel")}</span>
         </label>
         <div>
           <label className={label}>{t("categories")} *</label>
@@ -623,6 +632,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
         price_max: updated.price_max,
         stock_quantity: updated.stock_quantity,
         is_made_to_order: updated.is_made_to_order,
+        sold_per_metre: updated.sold_per_metre,
         is_active: updated.is_active,
         is_approved: updated.is_approved,
       } : p),

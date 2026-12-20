@@ -31,6 +31,7 @@ interface ProductDetail {
   price_max?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
+  sold_per_metre?: boolean;
   rating: string;
   total_reviews: number;
   images: ProductImage[];
@@ -229,7 +230,7 @@ export default async function ProductDetailPage({
             )}
 
             {/* Price */}
-            <p className="text-3xl font-semibold text-ink">{formatPriceRange(product.price, product.price_max, locale)}</p>
+            <p className="text-3xl font-semibold text-ink">{formatPriceRange(product.price, product.price_max, locale, !!product.sold_per_metre)}</p>
 
             {/* Stock */}
             <div className="flex items-center gap-2">
@@ -277,6 +278,7 @@ export default async function ProductDetailPage({
                 price_max: product.price_max,
                 stock_quantity: product.stock_quantity,
                 is_made_to_order: madeToOrder,
+                sold_per_metre: product.sold_per_metre,
                 seller: product.seller,
                 primaryImagePath: primaryImage?.image_path,
               }}

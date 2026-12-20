@@ -17,6 +17,7 @@ interface ProductActionsProps {
     price_max?: string | null;
     stock_quantity: number;
     is_made_to_order?: boolean;
+    sold_per_metre?: boolean;
     seller?: { id: number; user_id: number; store_name: string };
     primaryImagePath?: string;
   };
@@ -50,6 +51,7 @@ export function ProductActions({ product, initialInWishlist }: ProductActionsPro
       seller_name: product.seller?.store_name ?? "",
       stock_quantity: product.is_made_to_order ? MADE_TO_ORDER_MAX : product.stock_quantity,
       made_to_order: !!product.is_made_to_order,
+      sold_per_metre: !!product.sold_per_metre,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);

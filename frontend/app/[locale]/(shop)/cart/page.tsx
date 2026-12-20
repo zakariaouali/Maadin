@@ -8,7 +8,7 @@ import { useCartStore } from "@/store/cartStore";
 import { useAuth } from "@/lib/auth-context";
 import { useCartSync } from "@/lib/useCartSync";
 import { CartSyncNotice } from "@/components/shop/CartSyncNotice";
-import { formatPrice } from "@/lib/i18n-helpers";
+import { formatPrice, perMetreSuffix } from "@/lib/i18n-helpers";
 
 export default function CartPage() {
   const locale = useLocale();
@@ -84,7 +84,7 @@ export default function CartPage() {
                           {item.name}
                         </Link>
                         <p className="text-sm font-bold text-gold-deep mt-0.5">{formatPrice(item.price * item.quantity, locale)}</p>
-                        <p className="text-xs text-stone">{formatPrice(item.price, locale)} {label("each", "chacun", "للواحدة")}</p>
+                        <p className="text-xs text-stone">{formatPrice(item.price, locale)} {item.sold_per_metre ? perMetreSuffix(locale) : label("each", "chacun", "للواحدة")}</p>
                         {item.made_to_order && <p className="text-xs text-gold-deep mt-0.5">{tu("madeToOrder")}</p>}
                       </div>
 
@@ -92,7 +92,7 @@ export default function CartPage() {
                       <div className="flex items-center border border-stone/20 rounded-lg overflow-hidden shrink-0">
                         <button onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
                           className="w-8 h-8 flex items-center justify-center text-stone hover:bg-sand hover:text-ink transition-colors text-lg leading-none">−</button>
-                        <span className="w-8 text-center text-sm font-semibold text-ink">{item.quantity}</span>
+                        <span className={`${item.sold_per_metre ? "w-12" : "w-8"} text-center text-sm font-semibold text-ink`}>{item.quantity}{item.sold_per_metre ? " m" : ""}</span>
                         <button onClick={() => updateQuantity(item.product_id, Math.min(item.quantity + 1, item.stock_quantity))}
                           className="w-8 h-8 flex items-center justify-center text-stone hover:bg-sand hover:text-ink transition-colors text-lg leading-none">+</button>
                       </div>
@@ -121,7 +121,7 @@ export default function CartPage() {
             <div className="space-y-2 text-sm">
               {items.map(item => (
                 <div key={item.product_id} className="flex justify-between text-stone">
-                  <span className="truncate me-2">{item.name} × {item.quantity}</span>
+                  <span className="truncate me-2">{item.name} × {item.quantity}{item.sold_per_metre ? " m" : ""}</span>
                   <span className="shrink-0 font-medium">{formatPrice(item.price * item.quantity, locale)}</span>
                 </div>
               ))}

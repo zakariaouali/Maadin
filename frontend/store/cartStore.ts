@@ -17,6 +17,8 @@ export interface CartItem {
   /** Cap for this line: real stock, or MADE_TO_ORDER_MAX for made-to-order products */
   stock_quantity: number;
   made_to_order?: boolean;
+  /** Sold by length: the price is per metre and the quantity is a number of metres */
+  sold_per_metre?: boolean;
   quantity: number;
 }
 

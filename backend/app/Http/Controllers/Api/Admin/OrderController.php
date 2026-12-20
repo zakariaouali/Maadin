@@ -36,7 +36,7 @@ class OrderController extends Controller
             'customer:id,name,email,phone',
             'seller:id,user_id,store_name',
             'seller.user:id,plan',
-            'items.product:id,slug',
+            'items.product:id,slug,sold_per_metre',
         ])->findOrFail($id);
 
         $order->makeVisible('hold_reason');

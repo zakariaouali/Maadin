@@ -22,6 +22,7 @@ interface ProductDetail {
   price_max?: string | null;
   stock_quantity: number;
   is_made_to_order?: boolean;
+  sold_per_metre?: boolean;
   rating: string;
   total_reviews: number;
   is_active: boolean;
@@ -94,6 +95,7 @@ function EditForm({
     price_max: product.price_max ?? "",
     stock_quantity: String(product.stock_quantity),
     is_made_to_order: !!product.is_made_to_order,
+    sold_per_metre: !!product.sold_per_metre,
     sku: product.sku ?? "",
     category_id: String(product.category.id),
     is_active: product.is_active,
@@ -198,6 +200,10 @@ function EditForm({
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("soldPerMetreLabel")}</span>
         </label>
 
         <div>

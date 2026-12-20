@@ -12,7 +12,7 @@ class Product extends Model
 
     protected $fillable = [
         'seller_id', 'category_id', 'name', 'slug', 'description',
-        'short_description', 'price', 'price_max', 'cost', 'stock_quantity', 'is_made_to_order', 'sku',
+        'short_description', 'price', 'price_max', 'cost', 'stock_quantity', 'is_made_to_order', 'sold_per_metre', 'sku',
         'rating', 'total_reviews', 'total_sales', 'is_active', 'is_approved',
     ];
 
@@ -24,6 +24,7 @@ class Product extends Model
         'is_active' => 'boolean',
         'is_approved' => 'boolean',
         'is_made_to_order' => 'boolean',
+        'sold_per_metre' => 'boolean',
     ];
 
     public function seller()
