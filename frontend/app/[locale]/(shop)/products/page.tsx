@@ -193,7 +193,7 @@ export default async function ProductsPage({
                 </Link>
               </div>
               {/* Swipe on a phone, scroll on desktop */}
-              <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
+              <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 pb-3">
                 {r.products.map((p) => (
                   <div key={p.id} className="w-[46vw] max-w-[230px] sm:w-52 shrink-0 snap-start">
                     <ProductCard
