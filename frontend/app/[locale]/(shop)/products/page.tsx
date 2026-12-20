@@ -2,6 +2,8 @@ import { DEFAULT_OG_IMAGES } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { Suspense } from "react";
+import Image from "next/image";
+import { getImageUrl } from "@/lib/image";
 import { ProductCard, EmptyState } from "@/components/ui";
 import { ProductFilters } from "@/components/shop/ProductFilters";
 import type { Metadata } from "next";
@@ -26,6 +28,7 @@ interface Product {
 
 interface Category {
   id: number;
+  icon_path?: string | null;
   slug?: string;
   children?: Category[];
   name: string;
@@ -171,40 +174,39 @@ export default async function ProductsPage({
 
       {overview && rows.length > 0 ? (
         <div className="space-y-6 md:space-y-8">
-          {/* Quick category links: one tap on a phone */}
-          <nav aria-label={t("categories")} className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto pb-1">
-            {rows.map((r) => (
-              <Link key={r.category.id} href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
-                className="shrink-0 px-4 py-2 min-h-[44px] flex items-center text-sm text-ink border border-stone/20 rounded-full bg-white hover:bg-sand transition-colors">
-                {r.category.localised_name ?? r.category.name}
-              </Link>
-            ))}
+          {/* Category photo tiles: one tap to a craft */}
+          <nav aria-label={t("categories")} className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4">
+            {rows.map((r) => {
+              const img = getImageUrl(r.category.icon_path);
+              return (
+                <Link key={r.category.id} href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
+                  className="group relative overflow-hidden rounded-2xl bg-[#3a3128] text-white aspect-square md:aspect-[16/10] [&:last-child:nth-child(odd)]:col-span-2 [&:last-child:nth-child(odd)]:aspect-[16/8] md:[&:last-child:nth-child(odd)]:col-span-1 md:[&:last-child:nth-child(odd)]:aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep">
+                  {img && <Image src={img} alt="" fill sizes="(min-width: 768px) 380px, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1f1b16]/85 via-[#1f1b16]/10 to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 p-3.5 md:p-5">
+                    <span className="block font-display text-2xl md:text-3xl leading-none">{r.category.localised_name ?? r.category.name}</span>
+                    <span className="block mt-1.5 text-xs md:text-sm opacity-85">{t("piecesCount", { count: r.total })}</span>
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* One coloured band per craft: sand, dark, then warm gold */}
-          <div>
-            {rows.map((r, i) => {
-              const dark = i % 3 === 1;
-              const band = ["bg-[#ece3d3]", "bg-[#1f1b16] text-[#f6f1e8]", "bg-[#e6d6b3]"][i % 3];
-              return (
-                <section key={r.category.id} aria-labelledby={`cat-${r.category.id}`}
-                  className={`${band} -mx-4 px-4 md:-mx-6 md:px-6 py-7 md:py-9`}>
-                  <div className="flex items-start justify-between gap-3 mb-4 md:mb-5">
-                    <div>
-                      <h2 id={`cat-${r.category.id}`} className="font-display text-3xl md:text-4xl leading-none">
-                        {r.category.localised_name ?? r.category.name}
-                      </h2>
-                      <p className="mt-2 text-sm opacity-70">{t("piecesCount", { count: r.total })}</p>
-                    </div>
-                    <Link href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
-                      className={`shrink-0 px-4 py-2 min-h-[44px] flex items-center gap-1.5 text-sm font-semibold border-[1.5px] border-current rounded-full hover:opacity-80 transition-opacity ${dark ? "text-[#e3bd55]" : "text-gold-deep"}`}>
-                      {t("seeAll")} <span aria-hidden className="rtl:rotate-180">→</span>
-                    </Link>
-                  </div>
-                  {/* Swipe on a phone, scroll on desktop */}
-                  <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 pb-1 text-ink">
-                    {r.products.map((p) => (
-                      <div key={p.id} className="w-[46vw] max-w-[230px] sm:w-52 shrink-0 snap-start">
+          {rows.map((r) => (
+            <section key={r.category.id} aria-labelledby={`cat-${r.category.id}`} className="pt-4 md:pt-6">
+              <div className="flex items-end justify-between gap-3 mb-3 md:mb-4">
+                <h2 id={`cat-${r.category.id}`} className="font-display text-2xl md:text-3xl text-ink">
+                  {t("popularIn", { name: r.category.localised_name ?? r.category.name })}
+                </h2>
+                <Link href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
+                  className="shrink-0 min-h-[44px] flex items-center text-sm font-semibold text-gold-deep underline decoration-gold decoration-2 underline-offset-4">
+                  {t("seeAllCount", { count: r.total })}
+                </Link>
+              </div>
+              {/* Swipe on a phone, scroll on desktop */}
+              <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 pb-3">
+                {r.products.map((p) => (
+                  <div key={p.id} className="w-[46vw] max-w-[230px] sm:w-52 shrink-0 snap-start">
                     <ProductCard
               key={p.id}
               id={p.id}
@@ -223,13 +225,11 @@ export default async function ProductsPage({
               stockQuantity={p.stock_quantity ?? 0}
               isMadeToOrder={!!p.is_made_to_order}
             />
-                      </div>
-                    ))}
                   </div>
-                </section>
-              );
-            })}
-          </div>
+                ))}
+              </div>
+            </section>
+          ))}
 
           <div className="text-center">
             <Link href={{ pathname: "/products", query: { sort: "popular" } }}

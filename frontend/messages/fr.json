@@ -200,7 +200,7 @@
   },
   "products": {
     "categories": "Catégories",
-    "seeAll": "Voir tout", "piecesCount": "{count} pièces",
+    "seeAll": "Voir tout", "piecesCount": "{count} pièces", "popularIn": "Populaires en {name}", "seeAllCount": "Voir les {count}",
     "allProducts": "Voir tous les produits",
     "priceRangeNote": "Le prix final dépend de votre choix. Écrivez au vendeur pour le fixer.",
     "priceFilter": "Prix (MAD)",

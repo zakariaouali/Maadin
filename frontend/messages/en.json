@@ -200,7 +200,7 @@
   },
   "products": {
     "categories": "Categories",
-    "seeAll": "See all", "piecesCount": "{count} pieces",
+    "seeAll": "See all", "piecesCount": "{count} pieces", "popularIn": "Popular in {name}", "seeAllCount": "See all {count}",
     "allProducts": "Browse all products",
     "priceRangeNote": "The final price depends on your choice. Message the seller to agree on it.",
     "priceFilter": "Price (MAD)",
