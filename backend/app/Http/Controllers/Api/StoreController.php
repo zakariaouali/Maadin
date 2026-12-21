@@ -25,7 +25,7 @@ class StoreController extends Controller
             ->where('is_approved', true)
             ->with(['images' => fn($q) => $q->where('is_primary', true), 'category:id,name,name_fr,name_ar'])
             ->orderBy('created_at', 'desc')
-            ->get(['id', 'seller_id', 'category_id', 'name', 'slug', 'price', 'price_max', 'stock_quantity', 'is_made_to_order', 'sold_per_metre', 'rating', 'total_reviews', 'short_description']);
+            ->get(['id', 'seller_id', 'category_id', 'name', 'slug', 'price', 'price_max', 'price_is_from', 'stock_quantity', 'is_made_to_order', 'sold_per_metre', 'rating', 'total_reviews', 'short_description']);
 
         $products->each(function ($product) use ($locale) {
             if ($product->category) {

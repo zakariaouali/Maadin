@@ -258,6 +258,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     price={product.price}
                     priceMax={product.price_max}
                     soldPerMetre={product.sold_per_metre}
+                    priceIsFrom={product.price_is_from}
                     rating={product.rating}
                     categoryName={product.category?.localised_name ?? product.category?.name}
                     imagePath={primaryImage?.image_path}

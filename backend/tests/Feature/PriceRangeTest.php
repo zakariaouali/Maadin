@@ -53,4 +53,22 @@ class PriceRangeTest extends TestCase
         $this->assertSame(['Fixed'], $names('max_price=60'));
         $this->assertSame(['Fixed', 'Ranged'], $names('min_price=40&max_price=120'));
     }
+
+    public function test_a_starting_price_drops_the_upper_price_and_cannot_be_ordered(): void
+    {
+        $store = $this->makeSeller();
+        $product = $this->makeProduct($store, ['price' => 100, 'price_max' => 180]);
+
+        $this->actingAs($store->user)->putJson("/api/seller/products/{$product->id}", ['price' => 100, 'price_is_from' => true])->assertOk();
+        $this->assertTrue($product->fresh()->price_is_from);
+        $this->assertNull($product->fresh()->price_max);
+
+        $this->actingAs($this->makeCustomer())
+            ->postJson('/api/customer/checkout', $this->checkoutPayload([['product_id' => $product->id, 'quantity' => 1]]))
+            ->assertStatus(422)->assertJsonValidationErrors('items');
+        $this->postJson('/api/cart/status', ['product_ids' => [$product->id]])
+            ->assertOk()->assertJsonPath('products.0.available', false);
+        // no upper limit, so a minimum above the starting price still finds it
+        $this->getJson('/api/products?min_price=500')->assertOk()->assertJsonPath('data.0.price_is_from', true);
+    }
 }

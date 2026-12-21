@@ -19,7 +19,7 @@ interface Product {
   slug: string;
   price: string;
   price_max?: string | null;
-  sold_per_metre?: boolean;
+  sold_per_metre?: boolean; price_is_from?: boolean;
   rating: string;
   primary_image?: { image_path: string };
   seller?: { store_name: string; store_slug: string; logo_path: string | null };
@@ -95,8 +95,8 @@ function getCategoryIcon(name: string): string {
   return CATEGORY_ICONS.default;
 }
 
-function FeaturedProductCard({ slug, name, price, priceMax, soldPerMetre, rating, storeName, storeSlug, storeLogoPath, categoryName, imagePath }: {
-  slug: string; name: string; price: string | number; priceMax?: string | null; soldPerMetre?: boolean; rating?: string | number;
+function FeaturedProductCard({ slug, name, price, priceMax, soldPerMetre, priceIsFrom, rating, storeName, storeSlug, storeLogoPath, categoryName, imagePath }: {
+  slug: string; name: string; price: string | number; priceMax?: string | null; soldPerMetre?: boolean; priceIsFrom?: boolean; rating?: string | number;
   storeName?: string; storeSlug?: string; storeLogoPath?: string | null; categoryName?: string; imagePath?: string;
 }) {
   const locale = useLocale();
@@ -168,7 +168,7 @@ function FeaturedProductCard({ slug, name, price, priceMax, soldPerMetre, rating
         </Link>
         <div className="flex items-center justify-between mt-2 pt-2 border-t border-stone/10">
           <span className="font-semibold text-ink text-sm">
-            {formatPriceRange(price, priceMax, locale, soldPerMetre)}
+            {formatPriceRange(price, priceMax, locale, soldPerMetre, priceIsFrom)}
           </span>
           {rating && Number(rating) > 0 && (
             <span className="flex items-center gap-1 text-[11px] text-stone">
@@ -464,6 +464,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 price={p.price}
                 priceMax={p.price_max}
                 soldPerMetre={p.sold_per_metre}
+                priceIsFrom={p.price_is_from}
                 rating={p.rating}
                 storeName={p.seller?.store_name}
                 storeSlug={p.seller?.store_slug}

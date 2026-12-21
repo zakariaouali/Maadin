@@ -72,9 +72,14 @@ export function formatPrice(value: number | string, locale?: string): string {
 }
 
 /** One price, or "200 – 350 MAD" for a product with a range ("من 200 إلى 350 درهم" in Arabic). */
-export function formatPriceRange(value: number | string, max?: number | string | null, locale?: string, perMetre = false): string {
+export function formatPriceRange(value: number | string, max?: number | string | null, locale?: string, perMetre = false, startsAt = false): string {
   const suffix = perMetre ? ` ${perMetreSuffix(locale)}` : "";
-  if (max === null || max === undefined || max === "") return formatPrice(value, locale) + suffix;
+  if (max === null || max === undefined || max === "") {
+    const price = formatPrice(value, locale) + suffix;
+    if (!startsAt) return price;
+    const lang = resolveLocale(locale);
+    return `${lang === "ar" ? "ابتداءً من" : lang === "fr" ? "À partir de" : "From"} ${price}`;
+  }
   const low = formatAmount(value, locale);
   const high = formatPrice(max, locale);
   return (resolveLocale(locale) === "ar" ? `من ${low} إلى ${high}` : `${low} – ${high}`) + suffix;

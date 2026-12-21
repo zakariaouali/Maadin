@@ -27,11 +27,13 @@ interface ProductCardProps {
   isMadeToOrder?: boolean;
   /** Sold by the metre: the price is shown as "/ m" */
   soldPerMetre?: boolean;
+  /** "From" price: agreed with the seller, not added to the cart */
+  priceIsFrom?: boolean;
 }
 
 export function ProductCard({
   id, slug, name, price, priceMax, rating, storeName, storeSlug, storeLogoPath,
-  categoryName, imagePath, sellerId, stockQuantity = 0, isMadeToOrder = false, soldPerMetre = false,
+  categoryName, imagePath, sellerId, stockQuantity = 0, isMadeToOrder = false, soldPerMetre = false, priceIsFrom = false,
 }: ProductCardProps) {
   const tu = useTranslations("ui");
   const locale = useLocale();
@@ -99,7 +101,7 @@ export function ProductCard({
           )}
 
           {/* Add to cart overlay */}
-          {priceMax ? (
+          {priceMax || priceIsFrom ? (
             <span className="absolute bottom-0 inset-x-0 py-2.5 text-center text-xs font-semibold tracking-wide bg-ink/90 text-white translate-y-full group-hover:translate-y-0 transition-all duration-300">
               {tu("askPrice")}
             </span>
@@ -157,7 +159,7 @@ export function ProductCard({
         {/* Price + rating */}
         <div className="flex items-center justify-between mt-1.5 pt-2 border-t border-stone/10">
           <span className="font-semibold text-ink text-sm">
-            {priceMax ? formatPriceRange(price, priceMax, locale, soldPerMetre) : (
+            {priceMax || priceIsFrom ? formatPriceRange(price, priceMax, locale, soldPerMetre, priceIsFrom) : (
               <>
                 {formatAmount(price, locale)}
                 <span className="text-[10px] text-stone font-normal ms-1">{currencyLabel(locale)}{soldPerMetre ? ` ${perMetreSuffix(locale)}` : ""}</span>

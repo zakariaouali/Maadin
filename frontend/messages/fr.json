@@ -1002,6 +1002,7 @@
     "madeToOrderHint": "Fabriqué sur commande : préparé après votre achat. Le vendeur confirmera le délai.",
     "madeToOrderLabel": "Sur commande (pas de stock)",
     "soldPerMetreLabel": "Vendu au mètre (le prix est au mètre, le client choisit les mètres)",
+    "priceFromLabel": "Prix de départ (affiche « À partir de … » ; le client convient du prix final avec vous)",
     "addToCart": "Ajouter au panier",
     "unknown": "Inconnu",
     "addedToCart": "✓ Ajouté !",

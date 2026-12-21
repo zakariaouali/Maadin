@@ -12,7 +12,7 @@ class Product extends Model
 
     protected $fillable = [
         'seller_id', 'category_id', 'name', 'slug', 'description',
-        'short_description', 'price', 'price_max', 'cost', 'stock_quantity', 'is_made_to_order', 'sold_per_metre', 'sku',
+        'short_description', 'price', 'price_max', 'price_is_from', 'cost', 'stock_quantity', 'is_made_to_order', 'sold_per_metre', 'sku',
         'rating', 'total_reviews', 'total_sales', 'is_active', 'is_approved',
     ];
 
@@ -25,6 +25,7 @@ class Product extends Model
         'is_approved' => 'boolean',
         'is_made_to_order' => 'boolean',
         'sold_per_metre' => 'boolean',
+        'price_is_from' => 'boolean',
     ];
 
     public function seller()
@@ -63,6 +64,22 @@ class Product extends Model
     }
 
     /** Rules for the optional upper price: it has to be above the starting price. */
+    /** A range or a "from" price: agreed with the seller, not bought from the cart. */
+    public function priceIsAgreed(): bool
+    {
+        return $this->price_max !== null || (bool) $this->price_is_from;
+    }
+
+    protected static function booted(): void
+    {
+        // "from 500" has no upper price
+        static::saving(function (Product $product) {
+            if ($product->price_is_from) {
+                $product->price_max = null;
+            }
+        });
+    }
+
     public static function priceMaxRules($price): array
     {
         return ['nullable', 'numeric', 'max:99999.99', function (string $attribute, $value, \Closure $fail) use ($price) {

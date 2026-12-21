@@ -22,7 +22,7 @@ interface Product {
   name: string;
   slug: string;
   price: string;
-  price_max?: string | null;
+  price_max?: string | null; price_is_from?: boolean;
   description?: string;
   sku?: string | null;
   stock_quantity: number;
@@ -34,7 +34,7 @@ interface Product {
   images?: ProductImage[];
 }
 
-const emptyForm = { name: "", description: "", price: "", price_max: "", stock: "", made_to_order: false, sold_per_metre: false, category_id: "", sku: "", is_active: true };
+const emptyForm = { name: "", description: "", price: "", price_max: "", stock: "", made_to_order: false, sold_per_metre: false, price_is_from: false, category_id: "", sku: "", is_active: true };
 
 export default function SellerProductsPage() {
   const tu = useTranslations("ui");
@@ -119,6 +119,7 @@ export default function SellerProductsPage() {
       stock: String(p.stock_quantity),
       made_to_order: !!p.is_made_to_order,
       sold_per_metre: !!p.sold_per_metre,
+      price_is_from: !!p.price_is_from,
       category_id: String(p.category?.id ?? ""),
       sku: p.sku ?? "",
       is_active: p.is_active,
@@ -142,6 +143,7 @@ export default function SellerProductsPage() {
       stock_quantity: form.made_to_order ? 0 : Number(form.stock),
       is_made_to_order: form.made_to_order,
       sold_per_metre: form.sold_per_metre,
+      price_is_from: form.price_is_from,
       category_id: Number(form.category_id),
       sku: form.sku || undefined,
       is_active: form.is_active,
@@ -314,7 +316,7 @@ export default function SellerProductsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-ink truncate">{p.name}</p>
                     <p className="text-xs text-stone mt-0.5">
-                      {p.category ? localizedName(p.category, resolveLocale()) : ""} · {formatPriceRange(p.price, p.price_max)} · {tu("stockLabel")} {p.stock_quantity}
+                      {p.category ? localizedName(p.category, resolveLocale()) : ""} · {formatPriceRange(p.price, p.price_max, undefined, false, !!p.price_is_from)} · {tu("stockLabel")} {p.stock_quantity}
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
                       {p.is_approved ? (
@@ -390,13 +392,18 @@ export default function SellerProductsPage() {
           </div>
 
           <Input label={tu("priceTo")} id="p_price_max" type="number" step="0.01" min="0.01"
-            value={form.price_max} onChange={(e) => setForm((f) => ({ ...f, price_max: e.target.value }))} />
+            value={form.price_is_from ? "" : form.price_max} disabled={form.price_is_from} onChange={(e) => setForm((f) => ({ ...f, price_max: e.target.value }))} />
           <p className="text-xs text-stone -mt-2">{tu("priceToHint")}</p>
 
           <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
             <input type="checkbox" checked={form.made_to_order}
               onChange={(e) => setForm((f) => ({ ...f, made_to_order: e.target.checked }))} className="accent-gold-deep" />
             <span>{tu("madeToOrderLabel")}</span>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
+            <input type="checkbox" checked={form.price_is_from}
+              onChange={(e) => setForm((f) => ({ ...f, price_is_from: e.target.checked }))} className="accent-gold-deep" />
+            <span>{tu("priceFromLabel")}</span>
           </label>
           <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
             <input type="checkbox" checked={form.sold_per_metre}

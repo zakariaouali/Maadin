@@ -19,7 +19,7 @@ interface ProductDetail {
   name: string;
   slug: string;
   price: string;
-  price_max?: string | null;
+  price_max?: string | null; price_is_from?: boolean;
   stock_quantity: number;
   is_made_to_order?: boolean;
   sold_per_metre?: boolean;
@@ -49,7 +49,7 @@ interface ProductRow {
   id: number;
   name: string;
   price: string;
-  price_max?: string | null;
+  price_max?: string | null; price_is_from?: boolean;
   is_active: boolean;
   is_approved: boolean;
   created_at: string;
@@ -96,6 +96,7 @@ function EditForm({
     stock_quantity: String(product.stock_quantity),
     is_made_to_order: !!product.is_made_to_order,
     sold_per_metre: !!product.sold_per_metre,
+    price_is_from: !!product.price_is_from,
     sku: product.sku ?? "",
     category_id: String(product.category.id),
     is_active: product.is_active,
@@ -188,7 +189,7 @@ function EditForm({
 
         <div>
           <label className="text-xs font-medium text-stone uppercase tracking-wide mb-1 block">{tu("priceTo")}</label>
-          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_is_from ? "" : form.price_max} disabled={form.price_is_from} onChange={(e) => set("price_max", e.target.value)} />
           <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
 
@@ -200,6 +201,10 @@ function EditForm({
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.price_is_from} onChange={(e) => set("price_is_from", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("priceFromLabel")}</span>
         </label>
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
@@ -423,7 +428,7 @@ function ProductModal({
                 <p className="text-sm text-stone mt-1 leading-relaxed">{product.short_description}</p>
               )}
               <div className="flex items-end gap-3 mt-3">
-                <span className="text-2xl font-extrabold text-ink">{formatPriceRange(product.price, product.price_max)}</span>
+                <span className="text-2xl font-extrabold text-ink">{formatPriceRange(product.price, product.price_max, undefined, false, !!product.price_is_from)}</span>
               </div>
               {Number(product.rating) > 0 && (
                 <div className="flex items-center gap-1.5 mt-1.5">
@@ -626,7 +631,7 @@ export default function AdminProductsPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-ink truncate">{p.name}</p>
                 <p className="text-xs text-stone mt-0.5">
-                  {p.seller.store_name} · {p.category.name} · {formatPriceRange(p.price, p.price_max)}
+                  {p.seller.store_name} · {p.category.name} · {formatPriceRange(p.price, p.price_max, undefined, false, !!p.price_is_from)}
                 </p>
                 <p className="text-xs text-stone/60 mt-0.5">{formatDate(p.created_at)}</p>
               </div>

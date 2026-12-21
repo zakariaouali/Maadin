@@ -17,7 +17,7 @@ interface Product {
   slug: string;
   price: string;
   price_max?: string | null;
-  sold_per_metre?: boolean;
+  sold_per_metre?: boolean; price_is_from?: boolean;
   rating: string;
   stock_quantity: number;
   is_made_to_order?: boolean;
@@ -231,6 +231,7 @@ export default async function ProductsPage({
               price={p.price}
               priceMax={p.price_max}
               soldPerMetre={p.sold_per_metre}
+              priceIsFrom={p.price_is_from}
               rating={p.rating}
               storeName={p.seller?.store_name}
               storeSlug={p.seller?.store_slug}
@@ -275,6 +276,7 @@ export default async function ProductsPage({
               price={p.price}
               priceMax={p.price_max}
               soldPerMetre={p.sold_per_metre}
+              priceIsFrom={p.price_is_from}
               rating={p.rating}
               storeName={p.seller?.store_name}
               storeSlug={p.seller?.store_slug}

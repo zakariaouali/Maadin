@@ -16,7 +16,7 @@ interface WishlistItem {
     name: string;
     slug: string;
     price: string;
-    price_max?: string | null;
+    price_max?: string | null; price_is_from?: boolean;
     rating: string;
     primary_image?: { image_path: string };
     seller?: { store_name: string; store_slug: string };
@@ -97,7 +97,7 @@ export default function WishlistPage() {
                   {item.product.seller && (
                     <p className="text-xs text-stone">{item.product.seller.store_name}</p>
                   )}
-                  <p className="text-sm font-semibold text-ink mt-auto pt-1">{formatPriceRange(item.product.price, item.product.price_max)}</p>
+                  <p className="text-sm font-semibold text-ink mt-auto pt-1">{formatPriceRange(item.product.price, item.product.price_max, undefined, false, !!item.product.price_is_from)}</p>
                 </div>
 
                 {/* Actions */}

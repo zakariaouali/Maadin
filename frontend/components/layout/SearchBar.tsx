@@ -10,7 +10,7 @@ import { formatPriceRange, formatPrice } from "@/lib/i18n-helpers";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api";
 
 interface SuggestProduct {
-  id: number; name: string; slug: string; price: string; price_max?: string | null;
+  id: number; name: string; slug: string; price: string; price_max?: string | null; price_is_from?: boolean;
   primary_image?: { image_path: string } | null;
   seller?: { store_name: string; store_slug: string } | null;
 }
@@ -141,7 +141,7 @@ export default function SearchBar({ onClose }: { onClose?: () => void }) {
                       <p className="text-sm font-medium text-ink truncate">{p.name}</p>
                       <p className="text-xs text-stone">{p.seller?.store_name}</p>
                     </div>
-                    <span className="text-sm font-bold text-gold-deep shrink-0">{formatPriceRange(p.price, p.price_max)}</span>
+                    <span className="text-sm font-bold text-gold-deep shrink-0">{formatPriceRange(p.price, p.price_max, undefined, false, !!p.price_is_from)}</span>
                   </button>
                 );
               })}

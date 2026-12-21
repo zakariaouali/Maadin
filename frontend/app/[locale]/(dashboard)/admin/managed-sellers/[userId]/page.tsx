@@ -20,7 +20,7 @@ interface Category { id: number; name: string; }
 interface ProductImage { id: number; image_path: string; is_primary: boolean; }
 
 interface ProductDetail {
-  id: number; name: string; price: string; price_max?: string | null; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean;
+  id: number; name: string; price: string; price_max?: string | null; price_is_from?: boolean; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean;
   description: string; short_description: string | null; sku: string | null;
   is_active: boolean; is_approved: boolean; created_at: string;
   images: ProductImage[];
@@ -39,7 +39,7 @@ interface AccountDetail {
     products_count: number; orders_count: number;
   } | null;
   orders: { id: number; status: string; total_price: string; created_at: string; customer: { name: string } | null }[];
-  products: { id: number; name: string; price: string; price_max?: string | null; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
+  products: { id: number; name: string; price: string; price_max?: string | null; price_is_from?: boolean; is_active: boolean; is_approved: boolean; stock_quantity: number; is_made_to_order?: boolean; sold_per_metre?: boolean; created_at: string; primary_image?: { image_path: string } | null }[];
   conversations: { id: number; unread_count: number; last_message_at: string; buyer: { name: string; avatar_path: string | null }; product: { name: string } | null }[];
 }
 
@@ -74,6 +74,7 @@ function ProductEditModal({
     stock_quantity: String(initial.stock_quantity),
     is_made_to_order: !!initial.is_made_to_order,
     sold_per_metre: !!initial.sold_per_metre,
+    price_is_from: !!initial.price_is_from,
     sku: initial.sku ?? "",
     category_id: String(initial.category.id),
     is_active: initial.is_active,
@@ -157,7 +158,7 @@ function ProductEditModal({
 
         <div>
           <label className="text-xs font-semibold text-stone uppercase tracking-wide mb-1 block">{tu("priceTo")}</label>
-          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_is_from ? "" : form.price_max} disabled={form.price_is_from} onChange={(e) => set("price_max", e.target.value)} />
           <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
         <div>
@@ -167,6 +168,10 @@ function ProductEditModal({
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.price_is_from} onChange={(e) => set("price_is_from", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("priceFromLabel")}</span>
         </label>
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
@@ -497,7 +502,7 @@ function AddProductModal({
   const t = useTranslations("admin");
   const tu = useTranslations("ui");
   const [form, setForm] = useState({
-    name: "", short_description: "", description: "", price: "", price_max: "", stock_quantity: "99", is_made_to_order: false, sold_per_metre: false, sku: "",
+    name: "", short_description: "", description: "", price: "", price_max: "", stock_quantity: "99", is_made_to_order: false, sold_per_metre: false, price_is_from: false, sku: "",
     category_id: categories[0] ? String(categories[0].id) : "",
   });
   const [saving, setSaving] = useState(false);
@@ -545,7 +550,7 @@ function AddProductModal({
 
         <div>
           <label className={label}>{tu("priceTo")}</label>
-          <input className={field} type="number" min="0.01" step="0.01" value={form.price_max} onChange={(e) => set("price_max", e.target.value)} />
+          <input className={field} type="number" min="0.01" step="0.01" value={form.price_is_from ? "" : form.price_max} disabled={form.price_is_from} onChange={(e) => set("price_max", e.target.value)} />
           <p className="text-xs text-stone mt-1">{tu("priceToHint")}</p>
         </div>
         <div>
@@ -555,6 +560,10 @@ function AddProductModal({
         <label className="sm:col-span-2 flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.is_made_to_order} onChange={(e) => set("is_made_to_order", e.target.checked)} className="accent-gold-deep" />
           <span>{tu("madeToOrderLabel")}</span>
+        </label>
+        <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
+          <input type="checkbox" checked={form.price_is_from} onChange={(e) => set("price_is_from", e.target.checked)} className="accent-gold-deep" />
+          <span>{tu("priceFromLabel")}</span>
         </label>
         <label className=" flex items-center gap-2 text-sm text-ink cursor-pointer">
           <input type="checkbox" checked={form.sold_per_metre} onChange={(e) => set("sold_per_metre", e.target.checked)} className="accent-gold-deep" />
@@ -633,6 +642,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
         stock_quantity: updated.stock_quantity,
         is_made_to_order: updated.is_made_to_order,
         sold_per_metre: updated.sold_per_metre,
+        price_is_from: updated.price_is_from,
         is_active: updated.is_active,
         is_approved: updated.is_approved,
       } : p),
@@ -882,7 +892,7 @@ export default function AccountDetailPage({ params }: { params: Promise<{ userId
                       </div>
                       <div className="p-3">
                         <p className="text-xs font-semibold text-ink line-clamp-1">{p.name}</p>
-                        <p className="text-xs text-gold-deep font-bold mt-1">{formatPriceRange(p.price, p.price_max)}</p>
+                        <p className="text-xs text-gold-deep font-bold mt-1">{formatPriceRange(p.price, p.price_max, undefined, false, !!p.price_is_from)}</p>
                         <p className="text-[10px] text-stone mt-0.5">{tu("stockLabel")} {p.stock_quantity}</p>
                       </div>
                     </button>

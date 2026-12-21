@@ -1002,6 +1002,7 @@
     "madeToOrderHint": "Made to order: prepared after you order. The seller will confirm the delay.",
     "madeToOrderLabel": "Made to order (no stock count)",
     "soldPerMetreLabel": "Sold per metre (price is per metre, customer picks the metres)",
+    "priceFromLabel": "Starting price (shows “From …”; the customer agrees the final price with you)",
     "addToCart": "Add to cart",
     "unknown": "Unknown",
     "addedToCart": "✓ Added!",

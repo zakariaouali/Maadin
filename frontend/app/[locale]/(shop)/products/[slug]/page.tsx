@@ -32,6 +32,7 @@ interface ProductDetail {
   stock_quantity: number;
   is_made_to_order?: boolean;
   sold_per_metre?: boolean;
+  price_is_from?: boolean;
   rating: string;
   total_reviews: number;
   images: ProductImage[];
@@ -133,7 +134,9 @@ export default async function ProductDetailPage({
       ? { "@type": "Brand", name: product.seller.store_name }
       : undefined,
     offers: {
-      ...(product.price_max
+      ...(product.price_is_from
+        ? { "@type": "AggregateOffer", lowPrice: product.price }
+        : product.price_max
         ? { "@type": "AggregateOffer", lowPrice: product.price, highPrice: product.price_max }
         : { "@type": "Offer", price: product.price }),
       priceCurrency: "MAD",
@@ -230,7 +233,7 @@ export default async function ProductDetailPage({
             )}
 
             {/* Price */}
-            <p className="text-3xl font-semibold text-ink">{formatPriceRange(product.price, product.price_max, locale, !!product.sold_per_metre)}</p>
+            <p className="text-3xl font-semibold text-ink">{formatPriceRange(product.price, product.price_max, locale, !!product.sold_per_metre, !!product.price_is_from)}</p>
 
             {/* Stock */}
             <div className="flex items-center gap-2">
@@ -279,6 +282,7 @@ export default async function ProductDetailPage({
                 stock_quantity: product.stock_quantity,
                 is_made_to_order: madeToOrder,
                 sold_per_metre: product.sold_per_metre,
+                price_is_from: product.price_is_from,
                 seller: product.seller,
                 primaryImagePath: primaryImage?.image_path,
               }}
