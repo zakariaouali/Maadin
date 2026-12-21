@@ -110,6 +110,21 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * Desktop layout of the category photo tiles, so the last row is never left with a gap:
+ * 1-3 categories share one row, 4 make a row of portrait tiles, 5 are 3 + 2, 6 are 3 + 3.
+ * On a phone it is always two across (an odd last tile spans the full width).
+ */
+function tileLayout(n: number): { grid: string; tile: (i: number) => string } {
+  if (n <= 1) return { grid: "md:grid-cols-1", tile: () => "md:aspect-[16/6]" };
+  if (n === 2) return { grid: "md:grid-cols-2", tile: () => "md:aspect-[16/9]" };
+  if (n === 3) return { grid: "md:grid-cols-3", tile: () => "md:aspect-[16/10]" };
+  if (n === 4) return { grid: "md:grid-cols-4", tile: () => "md:aspect-[4/5]" };
+  if (n === 5) return { grid: "md:grid-cols-6", tile: (i) => (i < 3 ? "md:col-span-2 md:aspect-[16/10]" : "md:col-span-3 md:aspect-[2/1]") };
+  if (n % 3 === 0) return { grid: "md:grid-cols-3", tile: () => "md:aspect-[16/10]" };
+  return { grid: "md:grid-cols-4", tile: () => "md:aspect-[4/5]" };
+}
+
 export default async function ProductsPage({
   params,
   searchParams,
@@ -175,12 +190,13 @@ export default async function ProductsPage({
       {overview && rows.length > 0 ? (
         <div className="space-y-6 md:space-y-8">
           {/* Category photo tiles: one tap to a craft */}
-          <nav aria-label={t("categories")} className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4">
-            {rows.map((r) => {
+          <nav aria-label={t("categories")} className={`grid grid-cols-2 gap-2.5 md:gap-4 ${tileLayout(rows.length).grid}`}>
+            {rows.map((r, i) => {
               const img = getImageUrl(r.category.icon_path);
+              const tile = tileLayout(rows.length).tile(i);
               return (
                 <Link key={r.category.id} href={{ pathname: "/products", query: { category_id: String(r.category.id) } }}
-                  className="group relative overflow-hidden rounded-2xl bg-[#3a3128] text-white aspect-square md:aspect-[16/10] [&:last-child:nth-child(odd)]:col-span-2 [&:last-child:nth-child(odd)]:aspect-[16/8] md:[&:last-child:nth-child(odd)]:col-span-1 md:[&:last-child:nth-child(odd)]:aspect-[16/10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep">
+                  className={`group relative overflow-hidden rounded-2xl bg-[#3a3128] text-white aspect-square max-md:[&:last-child:nth-child(odd)]:col-span-2 max-md:[&:last-child:nth-child(odd)]:aspect-[16/8] ${tile} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-deep`}>
                   {img && <Image src={img} alt="" fill sizes="(min-width: 768px) 380px, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#1f1b16]/85 via-[#1f1b16]/10 to-transparent" />
                   <span className="absolute inset-x-0 bottom-0 p-3.5 md:p-5">
